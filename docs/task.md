@@ -10,6 +10,12 @@
 - [x] 規劃開發階段與分工 (Agent Workflows)
 
 ## 實作階段 (待規格確認後啟動)
+- [x] **Phase 0.5: 前置作業與環境準備**
+  - [x] **Skills 安裝與研究**
+    - [x] 研究並安裝 [React Best Practices](https://vercel.com/blog/introducing-react-best-practices)
+    - [x] 研究並安裝 [UI UX Pro Max](https://ui-ux-pro-max-skill.nextlevelbuilder.io/)
+    - [x] 移動 skills 到全域環境 (`~/.gemini/antigravity/skills/`)
+
 - [ ] **Phase 0: 資料庫與後端建置**
   - [ ] **Supabase 環境設定**
     - [ ] 建立 Supabase Project
