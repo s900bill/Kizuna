@@ -1,0 +1,56 @@
+# 旅遊 App 重構計畫
+
+## 規劃與規格定義階段
+- [x] 分析現有專案功能
+- [x] 確定技術選型 (React Native + Expo + Supabase)
+- [x] 撰寫詳細技術規格書 `spec.md` (已優化 Family UX 與 Freemium 策略)
+  - [x] 定義資料庫 Schema 與遷移策略 (JSON -> DB)
+  - [x] 定義核心功能模組 (Auth, Location, Trip, Expenses)
+  - [x] 定義既有功能移植規格 (Web View/Native 轉換)
+- [x] 規劃開發階段與分工 (Agent Workflows)
+
+## 實作階段 (待規格確認後啟動)
+- [ ] **Phase 0: 資料庫與後端建置**
+  - [ ] **Supabase 環境設定**
+    - [ ] 建立 Supabase Project
+    - [ ] 設定 Database Schema (Users, Trips, Itinerary, Expenses...)
+    - [ ] 設定 RLS (Row Level Security) 政策
+  - [ ] **資料遷移 (Migration)**
+    - [ ] 開發 `scripts/import-trip-json.ts`
+    - [ ] 執行匯入並驗證資料正確性
+
+- [ ] **Phase 1: App 基礎建設**
+  - [ ] **專案初始化**
+    - [ ] `npx create-expo-app` (Expo Router + TypeScript)
+    - [ ] 設定 NativeWind (Tailwind CSS)
+    - [ ] 設定 Absolute Import (Alias)
+  - [ ] **身份驗證 (Auth)**
+    - [ ] 安裝 Supabase Client SDK
+    - [ ] 實作 Login/SignUp 頁面
+    - [ ] 實作 Auth Context 與 Protected Route
+    - [ ] 實作 User Profile (Avatar, Display Name)
+
+- [ ] **Phase 2: 核心功能開發**
+  - [ ] **即時定位 (Location Context)** & **地圖**
+    - [ ] 整合 `react-native-maps`
+    - [ ] 實作 `expo-location` 背景權限請求流程
+    - [ ] 實作 `TaskManager` 背景定位更新
+    - [ ] 實作 Supabase Realtime 頻位置廣播
+  - [ ] **行程瀏覽 (Itinerary View)**
+    - [ ] 實作 Trip List (首頁)
+    - [ ] 實作 Day Tab View & Timeline UI (長輩模式/一般模式切換)
+    - [ ] 實作「導航」按鈕 (Linking to Google Maps)
+  - [ ] **行程編輯 (Trip Editor)**
+    - [ ] 實作口袋名單 (Saved Places) 側邊欄
+    - [ ] 實作 Drag & Drop 排程介面
+    - [ ] 串接 Google Places Autocomplete
+
+- [ ] **Phase 3: 費用與進階功能**
+  - [ ] **費用分攤 (Expense Context)**
+    - [ ] 實作記帳表單 (金額, 幣別, 付款人, 分攤者)
+    - [ ] 實作匯率 API 串接與快取
+    - [ ] 實作「債務簡化」結算邏輯
+  - [ ] **工具與優化**
+    - [ ] 實作日語會話 UI (TTS)
+    - [ ] 實作離線快取 (MMKV)
+    - [ ] 最終 UI Polish (動畫, Dark Mode)
