@@ -15,7 +15,10 @@
 import { createClient } from '@supabase/supabase-js'
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import 'dotenv/config'
+import { config } from 'dotenv'
+
+// Load environment variables from .env.local
+config({ path: join(process.cwd(), '.env.local') })
 
 const supabaseUrl = process.env.SUPABASE_URL
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -28,39 +31,49 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey)
 
-// Types matching the JSON structure
+//  Types matching the actual JSON structure
 interface TripJSON {
-    name: string
-    startDate?: string
-    endDate?: string
-    coverImage?: string
-    settings?: {
-        dietary_preferences?: string[]
-        currency_base?: string
-        accessibility_mode?: boolean
+    meta: {
+        destination?: string
+        title: string
+        dateRange?: {
+            start: string
+            end: string
+        }
+        foodLimit?: any
+        [key: string]: any
     }
     days: DayJSON[]
-    lists?: SavedPlaceJSON[]
+    lists?: {
+        restaurants?: SavedPlaceJSON[]
+        [key: string]: any
+    }
 }
 
 interface DayJSON {
+    day: number
+    date: string
     title: string
-    date?: string
-    plans: PlanJSON[]
+    plans: {
+        A?: PlanJSON[]
+        B?: PlanJSON[]
+    }
 }
 
 interface PlanJSON {
-    time?: string
-    title: string
+    timeStart?: string
+    timeEnd?: string
     slot?: string
     type?: string
-    location?: string
+    name: string
     link?: string
-    tags?: string[]
+    area?: string
+    transport?: string
     costJPY?: number
-    planGroup?: 'A' | 'B'
     booking?: string
     notes?: string
+    backup?: string
+    tags?: string[]
 }
 
 interface SavedPlaceJSON {
@@ -69,6 +82,7 @@ interface SavedPlaceJSON {
     link?: string
     tags?: string[]
     notes?: string
+    [key: string]: any
 }
 
 /**
@@ -103,33 +117,13 @@ function parseGoogleMapsUrl(url: string): { lat: number; lng: number } | null {
 }
 
 /**
- * Parse time string to extract start and end times
- */
-function parseTime(timeStr?: string): { start: string | null; end: string | null } {
-    if (!timeStr) return { start: null, end: null }
-
-    // Format: "09:30-10:30" or "09:30"
-    const rangeMatch = timeStr.match(/(\d{2}:\d{2})-(\d{2}:\d{2})/)
-    if (rangeMatch) {
-        return { start: rangeMatch[1], end: rangeMatch[2] }
-    }
-
-    const singleMatch = timeStr.match(/(\d{2}:\d{2})/)
-    if (singleMatch) {
-        return { start: singleMatch[1], end: null }
-    }
-
-    return { start: null, end: null }
-}
-
-/**
  * Convert booking string to status enum
  */
 function parseBookingStatus(booking?: string): 'none' | 'booked' | 'pending' {
     if (!booking) return 'none'
     const lower = booking.toLowerCase()
-    if (lower.includes('已訂') || lower.includes('booked')) return 'booked'
-    if (lower.includes('待訂') || lower.includes('pending')) return 'pending'
+    if (lower.includes('已訂') || lower.includes('booked') || lower.includes('booking id')) return 'booked'
+    if (lower.includes('待訂') || lower.includes('pending') || lower.includes('需預約')) return 'pending'
     return 'none'
 }
 
@@ -140,8 +134,13 @@ async function importTrip() {
         const tripJsonPath = join(process.cwd(), 'trip.json')
         const tripData: TripJSON = JSON.parse(readFileSync(tripJsonPath, 'utf-8'))
 
-        console.log(`📝 Importing trip: ${tripData.name}`)
+        const tripName = tripData.meta?.title || tripData.meta?.destination || 'Untitled Trip'
+        const startDate = tripData.meta?.dateRange?.start || null
+        const endDate = tripData.meta?.dateRange?.end || null
+
+        console.log(`📝 Importing trip: ${tripName}`)
         console.log(`📅 Days: ${tripData.days.length}`)
+        console.log(`📅 Date Range: ${startDate} ~ ${endDate}`)
         console.log('')
 
         // Step 1: Create Trip
@@ -149,11 +148,13 @@ async function importTrip() {
         const { data: trip, error: tripError } = await supabase
             .from('trips')
             .insert({
-                name: tripData.name,
-                start_date: tripData.startDate || null,
-                end_date: tripData.endDate || null,
-                cover_image: tripData.coverImage || null,
-                settings: tripData.settings || {}
+                name: tripName,
+                start_date: startDate,
+                end_date: endDate,
+                settings: {
+                    dietary_preferences: tripData.meta?.foodLimit?.noRawFood ? ['不吃生食'] : [],
+                    currency_base: 'JPY'
+                }
             })
             .select()
             .single()
@@ -169,13 +170,13 @@ async function importTrip() {
         // Step 2: Import Days and Itinerary Items
         console.log('2️⃣  Importing days and itinerary items...')
 
-        for (const [dayIndex, day] of tripData.days.entries()) {
+        for (const day of tripData.days) {
             // Create Trip Day
             const { data: tripDay, error: dayError } = await supabase
                 .from('trip_days')
                 .insert({
                     trip_id: trip.id,
-                    day_index: dayIndex + 1,
+                    day_index: day.day,
                     date: day.date || null,
                     title: day.title
                 })
@@ -183,15 +184,15 @@ async function importTrip() {
                 .single()
 
             if (dayError || !tripDay) {
-                console.error(`   ❌ Failed to create day ${dayIndex + 1}: ${dayError?.message}`)
+                console.error(`   ❌ Failed to create day ${day.day}: ${dayError?.message}`)
                 continue
             }
 
-            console.log(`   📅 Day ${dayIndex + 1}: ${day.title}`)
+            console.log(`   📅 Day ${day.day}: ${day.title}`)
 
-            // Create Itinerary Items for this day
-            for (const plan of day.plans) {
-                const { start, end } = parseTime(plan.time)
+            // Import Plan A items
+            const plansA = day.plans.A || []
+            for (const plan of plansA) {
                 const coords = parseGoogleMapsUrl(plan.link || '')
 
                 const { error: itemError } = await supabase
@@ -199,27 +200,60 @@ async function importTrip() {
                     .insert({
                         trip_id: trip.id,
                         day_id: tripDay.id,
-                        start_time: start,
-                        end_time: end,
-                        title: plan.title,
+                        start_time: plan.timeStart || null,
+                        end_time: plan.timeEnd || null,
+                        title: plan.name,
                         subtitle: plan.slot || null,
                         type: plan.type || null,
-                        location_name: plan.location || null,
+                        location_name: plan.area || null,
                         lat: coords?.lat || null,
                         lng: coords?.lng || null,
-                        plan_group: plan.planGroup || null,
+                        plan_group: 'A',
                         tags: plan.tags || [],
                         cost_estimate: plan.costJPY || null,
                         link: plan.link || null,
                         booking_status: parseBookingStatus(plan.booking),
-                        notes: plan.notes || null
+                        notes: [plan.notes, plan.backup].filter(Boolean).join(' | ')
                     })
 
                 if (itemError) {
-                    console.error(`      ❌ Failed to import: ${plan.title}`)
+                    console.error(`      ❌ Failed to import: ${plan.name}`)
                     console.error(`         Error: ${itemError.message}`)
                 } else {
-                    console.log(`      ✅ ${plan.title}`)
+                    console.log(`      ✅ ${plan.name}`)
+                }
+            }
+
+            // Import Plan B items (if exist)
+            const plansB = day.plans.B || []
+            for (const plan of plansB) {
+                const coords = parseGoogleMapsUrl(plan.link || '')
+
+                const { error: itemError } = await supabase
+                    .from('itinerary_items')
+                    .insert({
+                        trip_id: trip.id,
+                        day_id: tripDay.id,
+                        start_time: plan.timeStart || null,
+                        end_time: plan.timeEnd || null,
+                        title: plan.name,
+                        subtitle: plan.slot || null,
+                        type: plan.type || null,
+                        location_name: plan.area || null,
+                        lat: coords?.lat || null,
+                        lng: coords?.lng || null,
+                        plan_group: 'B',
+                        tags: plan.tags || [],
+                        cost_estimate: plan.costJPY || null,
+                        link: plan.link || null,
+                        booking_status: parseBookingStatus(plan.booking),
+                        notes: [plan.notes, plan.backup].filter(Boolean).join(' | ')
+                    })
+
+                if (itemError) {
+                    console.error(`      ❌ [Plan B] Failed to import: ${plan.name}`)
+                } else {
+                    console.log(`      ✅ [Plan B] ${plan.name}`)
                 }
             }
         }
@@ -227,25 +261,32 @@ async function importTrip() {
         console.log('')
 
         // Step 3: Import Saved Places (Lists)
-        if (tripData.lists && tripData.lists.length > 0) {
+        if (tripData.lists) {
             console.log('3️⃣  Importing saved places (口袋名單)...')
 
-            for (const place of tripData.lists) {
-                const { error: placeError } = await supabase
-                    .from('saved_places')
-                    .insert({
-                        trip_id: trip.id,
-                        name: place.name,
-                        type: place.type || null,
-                        link: place.link || null,
-                        tags: place.tags || [],
-                        notes: place.notes || null
-                    })
+            // Import all lists (restaurants, etc.)
+            for (const [category, items] of Object.entries(tripData.lists)) {
+                if (!Array.isArray(items)) continue
 
-                if (placeError) {
-                    console.error(`   ❌ Failed to import: ${place.name}`)
-                } else {
-                    console.log(`   ✅ ${place.name}`)
+                console.log(`   📁 Category: ${category}`)
+
+                for (const place of items as SavedPlaceJSON[]) {
+                    const { error: placeError } = await supabase
+                        .from('saved_places')
+                        .insert({
+                            trip_id: trip.id,
+                            name: place.name,
+                            type: place.type || category,
+                            link: place.link || null,
+                            tags: place.tags || [],
+                            notes: place.notes || null
+                        })
+
+                    if (placeError) {
+                        console.error(`      ❌ Failed to import: ${place.name}`)
+                    } else {
+                        console.log(`      ✅ ${place.name}`)
+                    }
                 }
             }
 

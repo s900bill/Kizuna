@@ -1,0 +1,851 @@
+{
+  "meta": {
+    "destination": "福岡",
+    "title": "福岡 5天4夜 不喊累行程手冊",
+    "dateRange": {
+      "start": "2026-04-30",
+      "end": "2026-05-04"
+    },
+    "timezone": "Asia/Taipei",
+    "people": {
+      "total": 8,
+      "groups": [
+        "父母×2(約60歲)",
+        "姐弟×2(約30歲)"
+      ],
+      "notes": "步行量不硬；同餐期可拆 4+4 行動"
+    },
+    "notes": [
+      "快快樂樂出門 * 快快樂樂回家",
+      "參加此次旅行就代表你同意不會說：好累、好煩，且對行程沒有意見。"
+    ],
+    "foodLimit": {
+      "noRawFood": true,
+      "mentaikoSplit": true,
+      "notes": [
+        "不吃生食；同餐期可分『明太子派 / 不明太子派』"
+      ]
+    },
+    "mustHave": {
+      "wants": [
+        "居酒屋/消夜(可選)",
+        "燒肉(藥院一晚)",
+        "甜點(布丁/甜甜圈)"
+      ],
+      "splitRules": [
+        "可 4+4 分流",
+        "明太子派/不明太子派切換"
+      ]
+    }
+  },
+  "stay": {
+    "name": "LA CHIC Stay Hakata",
+    "address": "2-4-7 Haruyoshi, Chuo-ku, Fukuoka",
+    "checkIn": "17:00",
+    "checkOut": "11:00",
+    "notes": "春吉/天神南附近；8 人行動建議多用地鐵＋短程計程車(4+4)降低步行負擔"
+  },
+  "flights": {
+    "outbound": {
+      "flightNo": "JX840",
+      "depart": "2026-04-30T09:35",
+      "arrive": "2026-04-30T13:05",
+      "departAirport": "桃園國際機場",
+      "departTerminal": "第一航廈",
+      "arriveAirport": "福岡機場",
+      "arriveTerminal": "國際航廈",
+      "notes": "抵達後行程從 13:05-15:30 入境/領行李/進市區開始"
+    },
+    "inbound": {
+      "flightNo": "JX841",
+      "depart": "2026-05-04T14:15",
+      "arrive": "2026-05-04T15:45",
+      "departAirport": "福岡機場",
+      "departTerminal": "國際航廈",
+      "arriveAirport": "桃園國際機場",
+      "arriveTerminal": "第一航廈",
+      "notes": "建議 12:00-12:15 抵機場辦理報到；13:30 前到登機口"
+    }
+  },
+  "overview": [
+    {
+      "day": 1,
+      "date": "2026-04-30",
+      "weekday": "四(木)",
+      "theme": "抵達日：運河城(逛街/鰻魚飯) → check-in → 一蘭消夜",
+      "areas": [
+        "福岡機場",
+        "運河城",
+        "春吉"
+      ],
+      "walkLevel": "低",
+      "ticket": "SUICA/SUGOCA 類 IC 卡",
+      "rainPlan": "運河城(室內商場)",
+      "backToStay": "Check-in 後可休息或吃消夜"
+    },
+    {
+      "day": 2,
+      "date": "2026-05-01",
+      "weekday": "五(金)",
+      "theme": "Klook 一日遊(太宰府/別府/由布院) → 釜飯/半熟起司蛋糕 → 回博多晚餐",
+      "areas": [
+        "太宰府",
+        "別府",
+        "由布院",
+        "博多"
+      ],
+      "walkLevel": "中(以跟團移動為主)",
+      "ticket": "Klook 一日遊巴士 + Klook 由布院之森列車",
+      "rainPlan": "照常出團；室內景點為主",
+      "backToStay": "約 19:30-20:00 回博多"
+    },
+    {
+      "day": 3,
+      "date": "2026-05-02",
+      "weekday": "六(土)",
+      "theme": "teamLab Forest → 西新初喜午餐 → MARK IS / 大濠公園 → 燒肉 Benjamin",
+      "areas": [
+        "PayPay Dome",
+        "西新",
+        "大濠",
+        "藥院/警固"
+      ],
+      "walkLevel": "中",
+      "ticket": "teamLab 門票 (11:00)",
+      "rainPlan": "teamLab(室內)＋MARK IS(商場)",
+      "backToStay": "晚餐後回住宿"
+    },
+    {
+      "day": 4,
+      "date": "2026-05-03",
+      "weekday": "日(日)",
+      "theme": "櫛田神社 → 炸牛排 → 天神地下街(治一郎/daco) → 雞皮串燒",
+      "areas": [
+        "博多",
+        "天神",
+        "春吉"
+      ],
+      "walkLevel": "中",
+      "ticket": "晚餐(とりかわ宝家)建議預約",
+      "rainPlan": "天神地下街/百貨",
+      "backToStay": "晚餐後回住宿"
+    },
+    {
+      "day": 5,
+      "date": "2026-05-04",
+      "weekday": "一(月)",
+      "theme": "TANYA 牛舌早餐 → 退房 → 機場返台",
+      "areas": [
+        "博多",
+        "福岡機場"
+      ],
+      "walkLevel": "低",
+      "ticket": "地鐵",
+      "rainPlan": "車站地下街/機場",
+      "backToStay": "11:00 退房"
+    }
+  ],
+  "days": [
+    {
+      "day": 1,
+      "date": "2026-04-30",
+      "title": "抵達日：運河城(逛街/鰻魚飯) → check-in → 一蘭消夜",
+      "plans": {
+        "A": [
+          {
+            "timeStart": "13:05",
+            "timeEnd": "15:10",
+            "slot": "入境/移動",
+            "type": "transport",
+            "name": "抵達福岡(FUK)→ 入境 → 前往運河城",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Canal+City+Hakata",
+            "area": "福岡機場→運河城",
+            "transport": "地鐵博多站轉計程車/巴士 或 直接計程車(4+4)",
+            "costJPY": 1000,
+            "booking": "",
+            "notes": "行李多建議直接計程車去運河城或先去住宿放行李(看路線順暢度，此處依需求先排運河城)",
+            "backup": "",
+            "tags": [
+              "交通",
+              "入境"
+            ]
+          },
+          {
+            "timeStart": "15:30",
+            "timeEnd": "18:00",
+            "slot": "逛街",
+            "type": "shopping",
+            "name": "博多運河城 Canal City 逛街",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Canal+City+Hakata",
+            "area": "運河城",
+            "transport": "步行",
+            "costJPY": 0,
+            "booking": "",
+            "notes": "每整點有水舞秀；Uniqlo/藥妝/迪士尼商店",
+            "backup": "",
+            "tags": [
+              "購物",
+              "室內"
+            ]
+          },
+          {
+            "timeStart": "18:00",
+            "timeEnd": "19:30",
+            "slot": "晚餐",
+            "type": "food",
+            "name": "鰻のエイト キャナルシティ博多店",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Unagi+no+Eight+Canal+City",
+            "area": "運河城 Grand Bldg. B1F",
+            "transport": "運河城內步行",
+            "costJPY": 3500,
+            "booking": "現場/訂位",
+            "notes": "營業至 23:00；一本鰻/鰻魚飯",
+            "backup": "運河城內其他餐廳",
+            "tags": [
+              "晚餐",
+              "鰻魚",
+              "長輩友善"
+            ]
+          },
+          {
+            "timeStart": "20:00",
+            "timeEnd": "20:30",
+            "slot": "入住",
+            "type": "transport",
+            "name": "LA CHIC Stay Hakata Check-in",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=LA+CHIC+Stay+Hakata",
+            "area": "春吉",
+            "transport": "運河城步行約 10 分/計程車",
+            "costJPY": 0,
+            "booking": "Booking ID",
+            "notes": "17:00 後可 Check-in",
+            "backup": "",
+            "tags": [
+              "住宿"
+            ]
+          },
+          {
+            "timeStart": "21:30",
+            "timeEnd": "22:30",
+            "slot": "消夜",
+            "type": "food",
+            "name": "一蘭 本社総本店 (24H)",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Ichiran+Main+Branch+Fukuoka",
+            "area": "中洲",
+            "transport": "住宿步行約 10 分",
+            "costJPY": 1200,
+            "booking": "現場排隊",
+            "notes": "24小時營業，消夜場排隊人潮可能較少",
+            "backup": "中洲屋台街",
+            "tags": [
+              "消夜",
+              "拉麵"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "day": 2,
+      "date": "2026-05-01",
+      "title": "Klook 一日遊＋由布院吃喝＋博多晚餐",
+      "plans": {
+        "A": [
+          {
+            "timeStart": "08:10",
+            "timeEnd": "08:30",
+            "slot": "集合",
+            "type": "transport",
+            "name": "Klook 集合（依憑證指定地點；導遊舉「GOGODAY」旗）",
+            "link": "https://www.klook.com/zh-TW/activity/130989-kyushu-1-day-tour-yufuin-town-dazaifu-fukuoka-departure/?package_id=446340",
+            "area": "博多站一帶（以憑證為準）",
+            "transport": "步行",
+            "costJPY": 0,
+            "booking": "Klook 訂單/憑證",
+            "notes": "出發前一天 20:00–21:00 會寄信通知導遊與車輛資訊（可能進垃圾信箱），旺季可能延後；以最新郵件為準",
+            "backup": "找不到人：先回到憑證集合點周邊，立刻聯絡憑證上的緊急電話/客服",
+            "tags": [
+              "需預約",
+              "A方案",
+              "集合"
+            ]
+          },
+          {
+            "timeStart": "08:30",
+            "timeEnd": "10:00",
+            "slot": "移動",
+            "type": "transport",
+            "name": "出發：福岡市區 → 太宰府",
+            "link": "https://www.klook.com/zh-TW/activity/130989-kyushu-1-day-tour-yufuin-town-dazaifu-fukuoka-departure/?package_id=446340",
+            "area": "巴士移動",
+            "transport": "跟團巴士",
+            "costJPY": 0,
+            "booking": "Klook",
+            "notes": "實際時間依當天路況/導遊安排",
+            "backup": "",
+            "tags": [
+              "跟團"
+            ]
+          },
+          {
+            "timeStart": "10:00",
+            "timeEnd": "11:10",
+            "slot": "參拜/散策",
+            "type": "spot",
+            "name": "太宰府天滿宮＋參道散步（可買梅枝餅）",
+            "link": "https://www.klook.com/zh-TW/activity/130989-kyushu-1-day-tour-yufuin-town-dazaifu-fukuoka-departure/?package_id=446340",
+            "area": "太宰府",
+            "transport": "步行（可控）",
+            "costJPY": 500,
+            "booking": "跟團包含（個人消費自理）",
+            "notes": "走累可在參道找座位休息；黃金週人多請跟緊集合時間",
+            "backup": "下雨：參道商店街分流、以室內店鋪為主",
+            "tags": [
+              "觀光",
+              "長輩友善"
+            ]
+          },
+          {
+            "timeStart": "11:10",
+            "timeEnd": "13:10",
+            "slot": "纜車/眺望",
+            "type": "spot",
+            "name": "別府纜車（費用自理；可眺望別府灣與群山）",
+            "link": "https://www.klook.com/zh-TW/activity/130989-kyushu-1-day-tour-yufuin-town-dazaifu-fukuoka-departure/?package_id=446340",
+            "area": "別府",
+            "transport": "跟團巴士 + 纜車",
+            "costJPY": 1800,
+            "booking": "纜車現場購票",
+            "notes": "纜車可能因天候停駛；以當日公告為準",
+            "backup": "若無法乘坐：依團體替代行程安排（以憑證/導遊公告為準）",
+            "tags": [
+              "觀光",
+              "自費"
+            ]
+          },
+          {
+            "timeStart": "14:30",
+            "timeEnd": "17:00",
+            "slot": "散策/購物",
+            "type": "spot",
+            "name": "由布院小鎮＋由布院花卉村＋金鱗湖（自由散策）",
+            "link": "https://www.klook.com/zh-TW/activity/130989-kyushu-1-day-tour-yufuin-town-dazaifu-fukuoka-departure/?package_id=446340",
+            "area": "由布院",
+            "transport": "步行（可控）",
+            "costJPY": 1000,
+            "booking": "跟團包含（個人消費自理）",
+            "notes": "走累就找咖啡/甜點店坐；集合時間務必看清楚",
+            "backup": "下雨：花卉村/商店內分流",
+            "tags": [
+              "觀光",
+              "購物",
+              "長輩友善"
+            ]
+          },
+          {
+            "timeStart": "14:40",
+            "timeEnd": "15:40",
+            "slot": "午餐/下午茶",
+            "type": "food",
+            "name": "由布まぶし「心」金鱗湖本店",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Yufu+Mabushi+Shin+Kinrinko",
+            "area": "金鱗湖周邊",
+            "transport": "步行",
+            "costJPY": 3000,
+            "booking": "現場排隊/部分可訂",
+            "notes": "豐後牛/地雞釜飯；建議一到由布院先去登記或避開尖峰",
+            "backup": "站前分店 或 街邊小吃",
+            "tags": [
+              "必吃",
+              "釜飯"
+            ]
+          },
+          {
+            "timeStart": "16:00",
+            "timeEnd": "16:30",
+            "slot": "甜點",
+            "type": "food",
+            "name": "由布院 Milch (ミルヒ) 本店",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Yufuin+Milch",
+            "area": "由布院車站附近",
+            "transport": "步行",
+            "costJPY": 500,
+            "booking": "",
+            "notes": "半熟起司蛋糕/布丁；回程集合前購買剛好",
+            "backup": "",
+            "tags": [
+              "甜點",
+              "外帶"
+            ]
+          },
+          {
+            "timeStart": "17:17",
+            "timeEnd": "19:28",
+            "slot": "回程列車",
+            "type": "transport",
+            "name": "回程：由布院之森（由布院 → 博多）",
+            "link": "https://www.klook.com/zh-TW/activity/130989-kyushu-1-day-tour-yufuin-town-dazaifu-fukuoka-departure/?package_id=446340",
+            "area": "由布院 → 博多",
+            "transport": "JR 九州「由布院之森」觀光列車",
+            "costJPY": 0,
+            "booking": "Klook（含列車方案）",
+            "notes": "Klook 頁面提供班次：15:56–18:10、17:17–19:28（推薦後者）；實際以憑證/出票為準。座位不保證相鄰",
+            "backup": "若列車方案無法成行：依團體安排改巴士回博多（以導遊公告為準）",
+            "tags": [
+              "必做",
+              "列車",
+              "需預約"
+            ]
+          },
+          {
+            "timeStart": "20:00",
+            "timeEnd": "21:30",
+            "slot": "晚餐",
+            "type": "food",
+            "name": "晚餐二選一: 博多牛まぶし 武蔵 或 Shin-Shin KITTE博多店",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Hakata+Gyumabushi+Musashi",
+            "area": "博多站",
+            "transport": "博多站筑紫口/KITTE博多",
+            "costJPY": 3000,
+            "booking": "武蔵建議訂位/Shin-Shin排隊",
+            "notes": "武蔵：和牛蓋飯；Shin-Shin：拉麵 (KITTE店營業至24:00)",
+            "backup": "博多站內其他餐廳",
+            "tags": [
+              "晚餐",
+              "二選一"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "day": 3,
+      "date": "2026-05-02",
+      "title": "teamLab → 初喜午餐 → 逛街/公園 → 燒肉 Benjamin",
+      "plans": {
+        "A": [
+          {
+            "timeStart": "10:30",
+            "timeEnd": "11:00",
+            "slot": "移動",
+            "type": "transport",
+            "name": "前往 teamLab (預約 11:00)",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=teamLab+Forest+Fukuoka",
+            "area": "唐人町/PayPay Dome",
+            "transport": "地鐵唐人町站+步行/計程車",
+            "costJPY": 300,
+            "booking": "teamLab 門票",
+            "notes": "",
+            "backup": "",
+            "tags": [
+              "交通"
+            ]
+          },
+          {
+            "timeStart": "11:00",
+            "timeEnd": "12:30",
+            "slot": "展覽",
+            "type": "spot",
+            "name": "teamLab Forest 福岡",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=teamLab+Forest+Fukuoka",
+            "area": "BOSS E・ZO FUKUOKA",
+            "transport": "室內",
+            "costJPY": 2400,
+            "booking": "事先購票",
+            "notes": "光影互動展，好拍照",
+            "backup": "",
+            "tags": [
+              "景點",
+              "室內"
+            ]
+          },
+          {
+            "timeStart": "13:00",
+            "timeEnd": "14:30",
+            "slot": "午餐",
+            "type": "food",
+            "name": "西新初喜 マークイズ福岡ももち店",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Nishijin+Hatsuki+Mark+Is",
+            "area": "MARK IS 福岡 (同區)",
+            "transport": "步行",
+            "costJPY": 3000,
+            "booking": "建議預約",
+            "notes": "老牌黑毛和牛燒肉分店；商場內方便",
+            "backup": "MARK IS 美食街",
+            "tags": [
+              "午餐",
+              "和牛"
+            ]
+          },
+          {
+            "timeStart": "14:30",
+            "timeEnd": "17:00",
+            "slot": "逛街/散步",
+            "type": "shopping",
+            "name": "MARK IS 逛街 或 大濠公園/舞鶴公園散步",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=MARK+IS+Fukuoka+Momochi",
+            "area": "百道濱/大濠",
+            "transport": "步行 或 計程車移動至大濠",
+            "costJPY": 0,
+            "booking": "",
+            "notes": "視體力決定，想逛街留 MARK IS，想風景去公園",
+            "backup": "下雨則留 MARK IS",
+            "tags": [
+              "彈性",
+              "逛街",
+              "公園"
+            ]
+          },
+          {
+            "timeStart": "18:00",
+            "timeEnd": "20:00",
+            "slot": "晚餐",
+            "type": "food",
+            "name": "焼肉ベンジャミン (Yakiniku Benjamin)",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Yakiniku+Benjamin",
+            "area": "警固/藥院",
+            "transport": "計程車前往",
+            "costJPY": 5000,
+            "booking": "需預約",
+            "notes": "高評價燒肉；熟成肉",
+            "backup": "",
+            "tags": [
+              "晚餐",
+              "燒肉"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "day": 4,
+      "date": "2026-05-03",
+      "title": "櫛田神社 → 炸牛排 → 天神地下街(甜點) → 雞皮串燒",
+      "plans": {
+        "A": [
+          {
+            "timeStart": "09:30",
+            "timeEnd": "10:30",
+            "slot": "參拜",
+            "type": "spot",
+            "name": "櫛田神社",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Kushida+Shrine",
+            "area": "博多/中洲",
+            "transport": "地鐵櫛田神社前站",
+            "costJPY": 0,
+            "booking": "",
+            "notes": "博多總鎮守，看山笠",
+            "backup": "",
+            "tags": [
+              "景點"
+            ]
+          },
+          {
+            "timeStart": "11:30",
+            "timeEnd": "13:00",
+            "slot": "午餐",
+            "type": "food",
+            "name": "牛かつ もと村 天神西通り店",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Gyukatsu+Motomura+Tenjin",
+            "area": "天神",
+            "transport": "地鐵/步行",
+            "costJPY": 2500,
+            "booking": "不可預約，需現場排",
+            "notes": "石板煎炸牛排；人氣店",
+            "backup": "若排太長改天神周邊其他",
+            "tags": [
+              "午餐",
+              "炸牛排"
+            ]
+          },
+          {
+            "timeStart": "13:30",
+            "timeEnd": "15:00",
+            "slot": "逛街",
+            "type": "shopping",
+            "name": "天神地下街逛街",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Tenjin+Underground+Shopping+Center",
+            "area": "天神",
+            "transport": "直結",
+            "costJPY": 0,
+            "booking": "",
+            "notes": "舒適地下街",
+            "backup": "",
+            "tags": [
+              "購物",
+              "室內"
+            ]
+          },
+          {
+            "timeStart": "15:00",
+            "timeEnd": "16:30",
+            "slot": "甜點",
+            "type": "food",
+            "name": "治一郎 福岡Parco店 / daco 甜甜圈",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Jiichiro+Fukuoka+Parco",
+            "area": "天神 Parco / 今泉",
+            "transport": "步行",
+            "costJPY": 1000,
+            "booking": "",
+            "notes": "治一郎買布丁/年輪蛋糕；daco 買生甜甜圈(可能排隊)",
+            "backup": "",
+            "tags": [
+              "甜點",
+              "外帶"
+            ]
+          },
+          {
+            "timeStart": "18:00",
+            "timeEnd": "20:00",
+            "slot": "晚餐",
+            "type": "food",
+            "name": "とりかわ宝家 福岡春吉本店 (雞皮串燒)",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Torikawa+Takaraya+Haruyoshi",
+            "area": "春吉",
+            "transport": "步行/計程車",
+            "costJPY": 3000,
+            "booking": "建議預約",
+            "notes": "博多名物雞皮；17:30 營業",
+            "backup": "",
+            "tags": [
+              "晚餐",
+              "居酒屋"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "day": 5,
+      "date": "2026-05-04",
+      "title": "TANYA早餐 → 機場返台",
+      "plans": {
+        "A": [
+          {
+            "timeStart": "08:00",
+            "timeEnd": "09:30",
+            "slot": "早餐",
+            "type": "food",
+            "name": "TANYA博多 (牛舌早餐)",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Hakata+Tanya",
+            "area": "博多站",
+            "transport": "地鐵/步行",
+            "costJPY": 1500,
+            "booking": "現場排",
+            "notes": "博多一番街內；早晨牛舌",
+            "backup": "車站咖啡店",
+            "tags": [
+              "早餐"
+            ]
+          },
+          {
+            "timeStart": "11:00",
+            "timeEnd": "11:30",
+            "slot": "退房",
+            "type": "check-out",
+            "name": "退房 / 前往機場",
+            "link": "https://www.google.com/maps/dir/?api=1&destination=Fukuoka+Airport",
+            "area": "住宿→機場",
+            "transport": "計程車/地鐵",
+            "costJPY": 1500,
+            "booking": "",
+            "notes": "12:00 抵達機場",
+            "backup": "",
+            "tags": [
+              "回程"
+            ]
+          },
+          {
+            "timeStart": "14:15",
+            "timeEnd": "15:45",
+            "slot": "航班",
+            "type": "flight",
+            "name": "JX841 返台",
+            "link": "",
+            "area": "福岡機場",
+            "transport": "飛機",
+            "costJPY": 0,
+            "booking": "",
+            "notes": "13:30 登機",
+            "backup": "",
+            "tags": [
+              "航班"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "lists": {
+    "restaurants": [
+      {
+        "name": "鰻のエイト キャナルシティ博多店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Unagi+no+Eight+Canal+City",
+        "type": "鰻魚飯",
+        "mentaikoFriendly": false,
+        "fitFor8": "可",
+        "reservable": "可",
+        "booking": "電話/網站",
+        "priceRangeJPY": "3000-5000",
+        "hours": "11:00-23:00",
+        "station": "博多運河城",
+        "tags": [
+          "晚餐",
+          "長輩友善"
+        ],
+        "notes": "一本鰻名店"
+      },
+      {
+        "name": "Shin-Shin 博多拉麵 KITTE博多店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Shin+Shin+KITTE+Hakata",
+        "type": "拉麵",
+        "mentaikoFriendly": false,
+        "fitFor8": "可",
+        "reservable": false,
+        "booking": "現場排隊",
+        "priceRangeJPY": "1000-1500",
+        "hours": "11:00-24:00",
+        "station": "博多站",
+        "tags": [
+          "拉麵"
+        ],
+        "notes": "人氣細麵豚骨"
+      },
+      {
+        "name": "西新初喜 マークイズ福岡ももち店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Nishijin+Hatsuki+Mark+Is",
+        "type": "燒肉/壽喜燒",
+        "mentaikoFriendly": false,
+        "fitFor8": "可",
+        "reservable": "可",
+        "booking": "建議預約",
+        "priceRangeJPY": "2500-5000",
+        "hours": "11:00-22:00",
+        "station": "唐人町/Mark Is",
+        "tags": [
+          "午餐",
+          "和牛"
+        ],
+        "notes": "老字號肉舖直營"
+      },
+      {
+        "name": "焼肉ベンジャミン",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Yakiniku+Benjamin",
+        "type": "燒肉",
+        "mentaikoFriendly": false,
+        "fitFor8": "可",
+        "reservable": "可",
+        "booking": "需預約",
+        "priceRangeJPY": "5000-8000",
+        "hours": "晚餐時段",
+        "station": "警固/藥院",
+        "tags": [
+          "晚餐",
+          "燒肉"
+        ],
+        "notes": "熟成肉專門"
+      },
+      {
+        "name": "牛かつ もと村 天神西通り店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Gyukatsu+Motomura+Tenjin",
+        "type": "炸牛排",
+        "mentaikoFriendly": false,
+        "fitFor8": "稍擠",
+        "reservable": false,
+        "booking": "現場排隊",
+        "priceRangeJPY": "2000-3000",
+        "hours": "11:00-22:00",
+        "station": "天神",
+        "tags": [
+          "午餐"
+        ],
+        "notes": "石板煎炸牛排"
+      },
+      {
+        "name": "とりかわ宝家 福岡春吉本店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Torikawa+Takaraya+Haruyoshi",
+        "type": "居酒屋/串燒",
+        "mentaikoFriendly": false,
+        "fitFor8": "可",
+        "reservable": "可",
+        "booking": "建議預約",
+        "priceRangeJPY": "3000-5000",
+        "hours": "17:30-01:00",
+        "station": "春吉/天神南",
+        "tags": [
+          "晚餐",
+          "雞皮"
+        ],
+        "notes": "博多名物"
+      },
+      {
+        "name": "治一郎 福岡パルコ店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Jiichiro+Fukuoka+Parco",
+        "type": "甜點",
+        "mentaikoFriendly": false,
+        "fitFor8": "外帶",
+        "reservable": false,
+        "booking": "",
+        "priceRangeJPY": "500-2000",
+        "hours": "10:00-20:30",
+        "station": "天神 Parco",
+        "tags": [
+          "甜點",
+          "伴手禮"
+        ],
+        "notes": "年輪蛋糕/布丁"
+      },
+      {
+        "name": "daco (Fukuoka)",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=daco+fukuoka",
+        "type": "甜點/麵包",
+        "mentaikoFriendly": false,
+        "fitFor8": "外帶",
+        "reservable": false,
+        "booking": "",
+        "priceRangeJPY": "400-1000",
+        "hours": "11:00-19:00",
+        "station": "今泉/天神",
+        "tags": [
+          "甜點",
+          "網紅店"
+        ],
+        "notes": "生甜甜圈名店 Amam Dacotan 姊妹店"
+      },
+      {
+        "name": "由布まぶし「心」金鱗湖本店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Yufu+Mabushi+Shin+Kinrinko",
+        "type": "釜飯",
+        "mentaikoFriendly": false,
+        "fitFor8": "可(建議預約)",
+        "reservable": "部分可",
+        "booking": "電話/現場",
+        "priceRangeJPY": "2500-3500",
+        "hours": "10:30-18:30",
+        "station": "由布院(金鱗湖)",
+        "tags": [
+          "午餐",
+          "釜飯"
+        ],
+        "notes": "豐後牛釜飯必吃"
+      },
+      {
+        "name": "由布院 Milch (ミルヒ) 本店",
+        "link": "https://www.google.com/maps/dir/?api=1&destination=Yufuin+Milch",
+        "type": "甜點",
+        "mentaikoFriendly": false,
+        "fitFor8": "外帶",
+        "reservable": false,
+        "booking": "",
+        "priceRangeJPY": "150-500",
+        "hours": "10:30-17:30",
+        "station": "由布院",
+        "tags": [
+          "甜點",
+          "半熟起司蛋糕"
+        ],
+        "notes": "熱騰騰起司蛋糕"
+      }
+    ]
+  }
+}

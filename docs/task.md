@@ -16,21 +16,21 @@
     - [x] 研究並安裝 [UI UX Pro Max](https://ui-ux-pro-max-skill.nextlevelbuilder.io/)
     - [x] 移動 skills 到全域環境 (`~/.gemini/antigravity/skills/`)
 
-- [/] **Phase 0: 資料庫與後端建置**
+- [x] **Phase 0: 資料庫與後端建置**
   - [x] **Supabase 環境設定**
-    - [ ] 建立 Supabase Project (需用戶手動執行)
+    - [x] 建立 Supabase Project (需用戶手動執行)
     - [x] 建立 SQL migrations (001_initial_schema.sql, 002_enable_rls.sql)
     - [x] 建立環境變數範本 (.env.example)
-  - [/] **資料遷移 (Migration)**
+  - [x] **資料遷移 (Migration)**
     - [x] 開發 `scripts/import-trip-json.ts`
     - [x] 開發 `scripts/verify-schema.ts`
-    - [ ] 建立 .env.local 並填入 Supabase 連線資訊
-    - [ ] 執行 SQL migrations 在 Supabase Dashboard
-    - [ ] 執行 `npm install` 安裝依賴
-    - [ ] 執行 `npm run verify-schema` 驗證 Schema
-    - [ ] 準備 trip.json 資料檔案
-    - [ ] 執行 `npm run import-trip` 匯入資料
-    - [ ] 驗證資料正確性
+    - [x] 建立 .env.local 並填入 Supabase 連線資訊
+    - [x] 執行 SQL migrations 在 Supabase Dashboard
+    - [x] 執行 `npm install` 安裝依賴
+    - [x] 執行 `npm run verify-schema` 驗證 Schema
+    - [x] 準備 trip.json 資料檔案
+    - [x] 執行 `npm run import-trip` 匯入資料
+    - [x] 驗證資料正確性
 
 - [ ] **Phase 1: App 基礎建設**
   - [ ] **專案初始化**

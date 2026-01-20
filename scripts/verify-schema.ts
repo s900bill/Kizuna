@@ -8,7 +8,11 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
-import 'dotenv/config'
+import { config } from 'dotenv'
+import { join } from 'path'
+
+// Load environment variables from .env.local
+config({ path: join(process.cwd(), '.env.local') })
 
 const supabaseUrl = process.env.SUPABASE_URL
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -39,12 +43,12 @@ async function verifyTable(tableName: string): Promise<boolean> {
       .from(tableName)
       .select('*')
       .limit(0)
-    
+
     if (error) {
       console.error(`❌ Table "${tableName}" check failed:`, error.message)
       return false
     }
-    
+
     console.log(`✅ Table "${tableName}" exists and is accessible`)
     return true
   } catch (error) {
@@ -55,15 +59,15 @@ async function verifyTable(tableName: string): Promise<boolean> {
 
 async function verifySchema() {
   console.log('🔍 Verifying Supabase Database Schema...\n')
-  
+
   const results = await Promise.all(
     REQUIRED_TABLES.map(table => verifyTable(table))
   )
-  
+
   const allSuccess = results.every(result => result)
-  
+
   console.log('\n' + '='.repeat(50))
-  
+
   if (allSuccess) {
     console.log('✅ All tables verified successfully!')
     console.log('\nYou can now run: npm run import-trip')
