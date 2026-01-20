@@ -32,15 +32,16 @@
     - [x] 執行 `npm run import-trip` 匯入資料
     - [x] 驗證資料正確性
 
-- [ ] **Phase 1: App 基礎建設**
-  - [ ] **專案初始化**
-    - [ ] `npx create-expo-app` (Expo Router + TypeScript)
-    - [ ] 設定 NativeWind (Tailwind CSS)
+- [/] **Phase 1: App 基礎建設**
+  - [/] **專案初始化**
+    - [x] `npx create-expo-app` (Expo Router + TypeScript)
+    - [ ] 設定 NativeWind (Tailwind CSS) - 安裝失敗，待解決
     - [ ] 設定 Absolute Import (Alias)
+    - [ ] 安裝 Supabase Client SDK - 安裝失敗，待解決
   - [ ] **身份驗證 (Auth)**
-    - [ ] 安裝 Supabase Client SDK
+    - [ ] 實作 Auth Context
     - [ ] 實作 Login/SignUp 頁面
-    - [ ] 實作 Auth Context 與 Protected Route
+    - [ ] 實作 Protected Route
     - [ ] 實作 User Profile (Avatar, Display Name)
 
 - [ ] **Phase 2: 核心功能開發**
