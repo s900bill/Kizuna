@@ -1,0 +1,15 @@
+{
+    "name": "kizuna-scripts",
+    "version": "1.0.0",
+    "description": "Database migration and utility scripts for Kizuna Travel App",
+    "scripts": {
+        "import-trip": "tsx scripts/import-trip-json.ts",
+        "verify-schema": "tsx scripts/verify-schema.ts"
+    },
+    "devDependencies": {
+        "@supabase/supabase-js": "^2.45.0",
+        "dotenv": "^16.4.5",
+        "tsx": "^4.19.0",
+        "typescript": "^5.6.0"
+    }
+}
