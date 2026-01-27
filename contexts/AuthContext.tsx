@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { Session, User } from '@supabase/supabase-js'
-import { useRouter, useSegments } from 'expo-router'
+import { useRouter, useSegments, Href } from 'expo-router'
 import { supabase } from '@/lib/supabase'
 
 type AuthContextType = {
@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             router.replace('/(auth)/login')
         } else if (session && inAuthGroup) {
             // 已登入但在 auth group，重定向到 app
-            router.replace('/(app)/')
+            router.replace('/(app)/' as Href)
         }
     }, [session, segments, loading])
 

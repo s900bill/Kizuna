@@ -1,77 +1,74 @@
-﻿# Phase 0: Supabase 資料庫建置
+﻿# Kizuna Travel App (絆・旅行)
 
-本階段已建立完整的資料庫基礎設施，包括 Schema 定義、安全政策與資料遷移工具。
+專為家庭旅遊設計的協作 App，解決「走丟」與「費用分攤」痛點。
 
-## 📁 已建立的檔案
-
-### SQL Migrations
-- `supabase/migrations/001_initial_schema.sql` - 8 個資料表 + 索引 + 觸發器
-- `supabase/migrations/002_enable_rls.sql` - Row Level Security 政策
-
-### Scripts
-- `scripts/verify-schema.ts` - Schema 驗證工具
-- `scripts/import-trip-json.ts` - JSON → Supabase 資料遷移
-
-### 配置檔
-- `package.json` - npm 腳本與依賴
-- `tsconfig.json` - TypeScript 編譯設定
-- `.env.example` - 環境變數範本
-
-## 📋 下一步操作（需用戶執行）
-
-### 1. 建立 Supabase Project
-
-前往 https://supabase.com/dashboard 並建立新 Project:
-- Name: `kizuna-travel`
-- Region: Southeast Asia (Singapore)
-- 記錄 Project URL 和 API keys
-
-### 2. 設定環境變數
-
-```bash
-# 複製範本
-cp .env.example .env.local
-
-# 編輯 .env.local 填入您的 Supabase 資訊
-# SUPABASE_URL=https://[your-project-ref].supabase.co
-# SUPABASE_ANON_KEY=...
-# SUPABASE_SERVICE_ROLE_KEY=...
-```
-
-### 3. 執行 SQL Migrations
-
-在 Supabase Dashboard > SQL Editor 中依序執行:
-1. `supabase/migrations/001_initial_schema.sql`
-2. `supabase/migrations/002_enable_rls.sql`
-
-### 4. 安裝依賴與驗證
-
-```bash
-# 安裝 npm 依賴
-npm install
-
-# 驗證資料表已建立
-npm run verify-schema
-```
-
-### 5. 匯入資料（可選）
-
-如果您有 `trip.json` 資料:
-
-```bash
-# 確保 trip.json 在專案根目錄
-npm run import-trip
-```
-
-## 🎯 完成標準
-
-- [x] SQL migration 檔案建立完成
-- [x] RLS 政策定義完成
-- [x] 資料遷移腳本開發完成
-- [ ] Supabase Project 建立（需用戶）
-- [ ] SQL migrations 執行完成（需用戶）
-- [ ] Schema 驗證通過（需用戶）
+🚧 **目前狀態**: MVP Phase (開發中)
+- ✅ **Auth**: 完成
+- ✅ **Trip List**: 完成 (M4)
+- ✅ **Create Trip**: 完成 (M2)
+- 🔲 **Join Trip**: 下一步 (M3)
 
 ---
 
-**準備好後，可以開始 Phase 1: App 基礎建設** 🚀
+## 🚀 快速開始
+
+### 1. 安裝依賴
+```bash
+npm install
+```
+
+### 2. 環境變數
+複製 `.env.example` 到 `.env.local` 並填入 Supabase 資訊：
+```bash
+EXPO_PUBLIC_SUPABASE_URL=...
+EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=... (僅用於 scripts)
+```
+
+### 3. 啟動 App
+```bash
+npm start
+# 按 'i' 開啟 iOS 模擬器
+# 按 'a' 開啟 Android 模擬器
+```
+
+### 4. 實用指令
+- `npm run verify-schema`: 驗證資料庫設定
+- `npm run import-trip`: 匯入 `trip.json` 資料
+- `npm run assign-user-to-trip`: 將當前用戶加入福岡行程
+
+---
+
+## 🌟 主要功能
+
+### MVP (開發中)
+- **身份驗證**: Email 註冊/登入
+- **行程列表**: 查看已參加的行程
+- **建立行程**: 產生邀請碼 (M2)
+- **加入行程**: 輸入邀請碼 (M3)
+- **行程瀏覽**: 時間軸介面 (M5)
+- **長輩模式**: 簡易介面 (M6)
+
+### Phase 2 (規劃中)
+- 即時位置共享
+- 費用記帳與分攤
+- 行程編輯與拖拉排序
+
+---
+
+## 📁 專案結構
+- `app/`: Expo Router 頁面
+- `components/`: UI 元件
+- `contexts/`: React Context (Auth, etc.)
+- `hooks/`: Custom Hooks
+- `lib/`: 工具函數
+- `scripts/`: 資料庫維護腳本
+- `supabase/`: SQL migrations
+- `docs/`: 規格書與任務清單
+
+---
+
+## 📚 文檔
+- [產品規格書 (PRD)](docs/spec.md)
+- [開發任務清單](docs/task.md)
+- [開發規範](.agent/workflows/dev-rules.md)

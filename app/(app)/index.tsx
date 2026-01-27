@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Alert } from 'react-native'
-import { Stack, useRouter } from 'expo-router'
+import { Stack, useRouter, Href } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTrips } from '@/hooks/useTrips'
@@ -11,8 +11,7 @@ export default function HomeScreen() {
     const router = useRouter()
 
     const handleCreateTrip = () => {
-        // TODO: M2 - Navigate to create trip screen
-        Alert.alert('即將推出', '建立行程功能開發中 (M2)')
+        router.push('/trip/create' as Href)
     }
 
     const handleJoinTrip = () => {

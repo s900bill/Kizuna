@@ -21,17 +21,17 @@
 - [x] 登出功能
 - [ ] 處理 display_name 顯示
 
-### 🔲 M2: 建立 Trip
-- [ ] 建立 Trip 表單 UI
-  - [ ] 行程名稱輸入
-  - [ ] 開始日期選擇
-  - [ ] 結束日期選擇
-- [ ] 後端邏輯
-  - [ ] INSERT trips (自動生成 invite_code)
-  - [ ] INSERT trip_members (role='owner')
-  - [ ] 自動建立 trip_days (根據日期範圍)
-- [ ] 成功後顯示邀請碼
-- [ ] 複製邀請碼功能
+### ✅ M2: 建立 Trip
+- [x] 建立 Trip 表單 UI
+  - [x] 行程名稱輸入
+  - [x] 開始日期選擇
+  - [x] 結束日期選擇
+- [x] 後端邏輯
+  - [x] INSERT trips (自動生成 invite_code)
+  - [x] INSERT trip_members (role='owner')
+  - [x] 自動建立 trip_days (根據日期範圍)
+- [x] 成功後顯示邀請碼 (目前直接返回列表，邀請碼在列表/詳情可見)
+- [ ] 複製邀請碼功能 (移至 M5 Detail)
 
 ### 🔲 M3: 加入 Trip
 - [ ] 邀請碼輸入 UI
@@ -40,11 +40,11 @@
 - [ ] 加入成功 (INSERT trip_members)
 - [ ] 處理重複加入
 
-### 🔲 M4: Trip List 首頁
+### ✅ M4: Trip List 首頁
 - [x] 從 trip_members JOIN trips 取得用戶行程
 - [x] TripCard 元件
-- [ ] Empty State (顯示建立/加入按鈕)
-- [ ] Header: 建立按鈕、加入按鈕
+- [x] Empty State (顯示建立/加入按鈕)
+- [x] Header: 建立按鈕、加入按鈕
 
 ### 🔲 M5: Trip Detail 時間軸
 - [ ] Trip Header (名稱、日期、邀請碼)
