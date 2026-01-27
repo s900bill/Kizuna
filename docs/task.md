@@ -35,13 +35,14 @@
 - [x] **Phase 1: App 基礎建設**
   - [x] **專案初始化**
     - [x] `npx create-expo-app` (Expo Router + TypeScript)
-    - [x] 設定 NativeWind (Tailwind CSS)
+    - [x] 設定 NativeWind (移除，改用 StyleSheet)
     - [x] 設定 Absolute Import (Alias)
     - [x] 安裝 Supabase Client SDK
-  - [ ] **身份驗證 (Auth)**
-    - [ ] 實作 Auth Context
-    - [ ] 實作 Login/SignUp 頁面
-    - [ ] 實作 Protected Route
+    - [x] **驗證成功** - Expo Go 手機正常運行 ✅
+  - [x] **身份驗證 (Auth)** ✅
+    - [x] 實作 Auth Context
+    - [x] 實作 Login/SignUp 頁面
+    - [x] 實作 Protected Route
     - [ ] 實作 User Profile (Avatar, Display Name)
 
 - [ ] **Phase 2: 核心功能開發**
