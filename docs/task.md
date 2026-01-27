@@ -51,8 +51,8 @@
     - [ ] 實作 `expo-location` 背景權限請求流程
     - [ ] 實作 `TaskManager` 背景定位更新
     - [ ] 實作 Supabase Realtime 頻位置廣播
-  - [ ] **行程瀏覽 (Itinerary View)**
-    - [ ] 實作 Trip List (首頁)
+  - [/] **行程瀏覽 (Itinerary View)** ← 進行中
+    - [/] 實作 Trip List (首頁)
     - [ ] 實作 Day Tab View & Timeline UI (長輩模式/一般模式切換)
     - [ ] 實作「導航」按鈕 (Linking to Google Maps)
   - [ ] **行程編輯 (Trip Editor)**
