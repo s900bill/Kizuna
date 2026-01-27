@@ -15,8 +15,7 @@ export default function HomeScreen() {
     }
 
     const handleJoinTrip = () => {
-        // TODO: M3 - Navigate to join trip screen
-        Alert.alert('即將推出', '加入行程功能開發中 (M3)')
+        router.push('/trip/join' as Href)
     }
 
     const renderHeaderRight = () => (

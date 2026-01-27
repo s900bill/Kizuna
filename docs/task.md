@@ -33,12 +33,12 @@
 - [x] 成功後顯示邀請碼 (目前直接返回列表，邀請碼在列表/詳情可見)
 - [ ] 複製邀請碼功能 (移至 M5 Detail)
 
-### 🔲 M3: 加入 Trip
-- [ ] 邀請碼輸入 UI
-- [ ] 驗證邀請碼 (SELECT trips WHERE invite_code = ?)
-- [ ] 處理邀請碼無效
-- [ ] 加入成功 (INSERT trip_members)
-- [ ] 處理重複加入
+### ✅ M3: 加入 Trip
+- [x] 邀請碼輸入 UI
+- [x] 驗證邀請碼 (RPC: join_trip)
+- [x] 處理邀請碼無效 (RPC Exception)
+- [x] 加入成功 (RPC Insert)
+- [x] 處理重複加入 (RPC Check)
 
 ### ✅ M4: Trip List 首頁
 - [x] 從 trip_members JOIN trips 取得用戶行程

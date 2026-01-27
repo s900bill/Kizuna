@@ -6,7 +6,8 @@
 - ✅ **Auth**: 完成
 - ✅ **Trip List**: 完成 (M4)
 - ✅ **Create Trip**: 完成 (M2)
-- 🔲 **Join Trip**: 下一步 (M3)
+- ✅ **Join Trip**: 完成 (M3)
+- 🔲 **Trip Detail**: 下一步 (M5)
 
 ---
 
