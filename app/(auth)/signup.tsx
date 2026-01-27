@@ -41,12 +41,14 @@ export default function SignUpScreen() {
                 <TextInput
                     style={styles.input}
                     placeholder="顯示名稱"
+                    placeholderTextColor="#9CA3AF"
                     value={displayName}
                     onChangeText={setDisplayName}
                 />
                 <TextInput
                     style={styles.input}
                     placeholder="Email"
+                    placeholderTextColor="#9CA3AF"
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -55,6 +57,7 @@ export default function SignUpScreen() {
                 <TextInput
                     style={styles.input}
                     placeholder="密碼 (至少 6 個字元)"
+                    placeholderTextColor="#9CA3AF"
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
