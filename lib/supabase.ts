@@ -1,6 +1,7 @@
 import 'react-native-url-polyfill/auto'
 import { createClient } from '@supabase/supabase-js'
-import { MMKV } from 'react-native-mmkv'
+// Import MMKV using require to avoid TypeScript type-only error
+const { MMKV } = require('react-native-mmkv')
 
 const storage = new MMKV()
 
