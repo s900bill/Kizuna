@@ -1,11 +1,35 @@
-import { View, Text } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 
 export default function HomeScreen() {
     return (
-        <View className="flex-1 items-center justify-center bg-white">
-            <Text className="text-3xl font-bold text-primary-600">Kizuna</Text>
-            <Text className="text-lg text-gray-600 mt-2">旅遊 App</Text>
-            <Text className="text-sm text-gray-500 mt-4">Phase 1: 基礎建設完成 ✅</Text>
+        <View style={styles.container}>
+            <Text style={styles.title}>Kizuna</Text>
+            <Text style={styles.subtitle}>旅遊 App</Text>
+            <Text style={styles.status}>✅ App 成功啟動！</Text>
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#ffffff',
+    },
+    title: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        color: '#3B82F6',
+    },
+    subtitle: {
+        fontSize: 18,
+        color: '#6B7280',
+        marginTop: 8,
+    },
+    status: {
+        fontSize: 14,
+        color: '#10B981',
+        marginTop: 16,
+    },
+})
