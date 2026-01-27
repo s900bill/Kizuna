@@ -4,8 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 type Trip = {
     id: string
-    title: string
-    destination: string
+    name: string
     start_date: string
     end_date: string
     created_at: string
@@ -32,15 +31,17 @@ export function useTrips() {
             setLoading(true)
             setError(null)
 
+            // Query trips through trip_members table
             const { data, error: fetchError } = await supabase
-                .from('trips')
-                .select('*')
+                .from('trip_members')
+                .select('trips(*)')
                 .eq('user_id', user!.id)
-                .order('start_date', { ascending: false })
 
             if (fetchError) throw fetchError
 
-            setTrips(data || [])
+            // Extract trips from the nested result
+            const trips = data?.map((item: any) => item.trips).filter(Boolean) || []
+            setTrips(trips)
         } catch (err) {
             setError(err instanceof Error ? err.message : '載入行程失敗')
             console.error('Error loading trips:', err)

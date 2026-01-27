@@ -3,13 +3,12 @@ import { useRouter } from 'expo-router'
 
 type TripCardProps = {
     id: string
-    title: string
-    destination: string
+    name: string
     startDate: string
     endDate: string
 }
 
-export function TripCard({ id, title, destination, startDate, endDate }: TripCardProps) {
+export function TripCard({ id, name, startDate, endDate }: TripCardProps) {
     const router = useRouter()
 
     const formatDateRange = () => {
@@ -23,14 +22,13 @@ export function TripCard({ id, title, destination, startDate, endDate }: TripCar
     return (
         <TouchableOpacity
             style={styles.card}
-            onPress={() => router.push(`/trip/${id}`)}
+            onPress={() => router.push(`/trip/${id}` as any)}
             activeOpacity={0.7}
         >
             <View style={styles.header}>
-                <Text style={styles.destination}>{destination}</Text>
+                <Text style={styles.name}>{name}</Text>
                 <Text style={styles.date}>{formatDateRange()}</Text>
             </View>
-            <Text style={styles.title}>{title}</Text>
         </TouchableOpacity>
     )
 }
@@ -51,9 +49,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 8,
     },
-    destination: {
+    name: {
         fontSize: 20,
         fontWeight: 'bold',
         color: '#1F2937',
@@ -61,9 +58,5 @@ const styles = StyleSheet.create({
     date: {
         fontSize: 14,
         color: '#6B7280',
-    },
-    title: {
-        fontSize: 16,
-        color: '#4B5563',
     },
 })
