@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
-
-type Trip = {
-    id: string
-    name: string
-    start_date: string
-    end_date: string
-    created_at: string
-}
+import { Trip } from '@/types/trip'
 
 export function useTrips() {
     const { user } = useAuth()

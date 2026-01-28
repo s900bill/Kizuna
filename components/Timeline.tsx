@@ -1,0 +1,311 @@
+
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { useRouter } from 'expo-router'
+import { ItineraryItem } from '@/types/trip'
+import { useItineraryItems } from '@/hooks/useItineraryItems'
+
+interface TimelineProps {
+    tripId: string
+    dayId?: string
+}
+
+export function Timeline({ tripId, dayId }: TimelineProps) {
+    const { items, loading, error, refetch } = useItineraryItems(tripId, dayId)
+    const router = useRouter()
+
+    const handleAddItem = () => {
+        if (!dayId) return
+        router.push({
+            pathname: '/trip/[id]/item/add',
+            params: { id: tripId, dayId }
+        })
+    }
+
+    if (!dayId) {
+        return (
+            <View style={styles.centerContainer}>
+                <Text style={styles.placeholderText}>請選擇日期以查看行程</Text>
+            </View>
+        )
+    }
+
+    if (loading) {
+        return (
+            <View style={styles.centerContainer}>
+                <ActivityIndicator size="small" color="#3B82F6" />
+            </View>
+        )
+    }
+
+    if (error) {
+        return (
+            <View style={styles.centerContainer}>
+                <Text style={styles.errorText}>載入失敗</Text>
+                <TouchableOpacity onPress={() => refetch()}>
+                    <Text style={styles.retryText}>重試</Text>
+                </TouchableOpacity>
+            </View>
+        )
+    }
+
+    if (items.length === 0) {
+        return (
+            <View style={styles.emptyContainer}>
+                <Ionicons name="list-outline" size={48} color="#D1D5DB" />
+                <Text style={styles.emptyText}>這一天還沒有安排行程</Text>
+                <TouchableOpacity style={styles.addButton} onPress={handleAddItem}>
+                    <Ionicons name="add" size={20} color="#3B82F6" />
+                    <Text style={styles.addButtonText}>新增第一個行程</Text>
+                </TouchableOpacity>
+            </View>
+        )
+    }
+
+    const formatTime = (time?: string) => {
+        if (!time) return ''
+        return time.slice(0, 5) // HH:mm:ss -> HH:mm
+    }
+
+    const getTypeIcon = (type: ItineraryItem['type']) => {
+        switch (type) {
+            case 'food': return 'restaurant-outline'
+            case 'transport': return 'train-outline'
+            case 'spot': return 'location-outline'
+            case 'shopping': return 'cart-outline'
+            case 'flight': return 'airplane-outline'
+            case 'stay': return 'bed-outline'
+            default: return 'ellipse-outline'
+        }
+    }
+
+    const getTypeColor = (type: ItineraryItem['type']) => {
+        switch (type) {
+            case 'food': return '#F59E0B' // Amber
+            case 'transport': return '#3B82F6' // Blue
+            case 'spot': return '#10B981' // Emerald
+            case 'shopping': return '#EC4899' // Pink
+            case 'flight': return '#8B5CF6' // Violet
+            case 'stay': return '#6366F1' // Indigo
+            default: return '#9CA3AF'
+        }
+    }
+
+    return (
+        <View style={styles.container}>
+            <FlatList
+                data={items}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.listContent}
+                renderItem={({ item, index }) => (
+                    <View style={styles.itemContainer}>
+                        {/* Time Column */}
+                        <View style={styles.timeColumn}>
+                            <Text style={styles.timeText}>{formatTime(item.start_time)}</Text>
+                            {item.end_time && (
+                                <Text style={styles.endTimeText}>{formatTime(item.end_time)}</Text>
+                            )}
+                        </View>
+
+                        {/* Timeline Line & Dot */}
+                        <View style={styles.lineFilter}>
+                            <View style={[styles.dot, { backgroundColor: getTypeColor(item.type) }]}>
+                                <Ionicons name={getTypeIcon(item.type)} size={12} color="#fff" />
+                            </View>
+                            {index !== items.length - 1 && <View style={styles.line} />}
+                        </View>
+
+                        {/* Content Card */}
+                        <TouchableOpacity
+                            style={styles.card}
+                            onPress={() => router.push({
+                                pathname: '/trip/[id]/item/[itemId]',
+                                params: { id: tripId, itemId: item.id }
+                            })}
+                        >
+                            <Text style={styles.itemTitle}>{item.title}</Text>
+                            {item.subtitle && (
+                                <Text style={styles.itemSubtitle}>{item.subtitle}</Text>
+                            )}
+                            {item.location_name && (
+                                <View style={styles.locationRow}>
+                                    <Ionicons name="location-sharp" size={12} color="#9CA3AF" />
+                                    <Text style={styles.locationText} numberOfLines={1}>{item.location_name}</Text>
+                                </View>
+                            )}
+                        </TouchableOpacity>
+                    </View>
+                )}
+            />
+            {/* FAB to add item */}
+            <TouchableOpacity style={styles.fab} onPress={handleAddItem}>
+                <Ionicons name="add" size={32} color="#fff" />
+            </TouchableOpacity>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    listContent: {
+        paddingVertical: 16, // Vertical padding only
+        paddingHorizontal: 16, // Horizontal padding
+        paddingBottom: 100, // Space for FAB
+    },
+    fab: {
+        position: 'absolute',
+        bottom: 32,
+        right: 24,
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        backgroundColor: '#3B82F6',
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: '#2563EB', // Blue shadow
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.25,
+        shadowRadius: 12,
+        elevation: 8,
+    },
+    centerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 32,
+        minHeight: 200,
+    },
+    placeholderText: {
+        color: '#9CA3AF',
+        fontSize: 15,
+    },
+    errorText: {
+        color: '#EF4444',
+        marginBottom: 12,
+        fontSize: 15,
+    },
+    retryText: {
+        color: '#3B82F6',
+        fontWeight: '600',
+        fontSize: 15,
+    },
+    emptyContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 40,
+    },
+    emptyText: {
+        marginTop: 16,
+        color: '#6B7280',
+        fontSize: 16,
+        fontWeight: '500',
+    },
+    addButton: {
+        marginTop: 24,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        backgroundColor: '#EFF6FF',
+        borderRadius: 24, // Pill shape
+        gap: 6,
+    },
+    addButtonText: {
+        color: '#3B82F6',
+        fontWeight: '600',
+        fontSize: 15,
+    },
+    itemContainer: {
+        flexDirection: 'row',
+        marginBottom: 20, // Increased spacing between items
+    },
+    timeColumn: {
+        width: 48,
+        alignItems: 'flex-end',
+        paddingTop: 2, // Align with title visually
+        marginRight: 12,
+    },
+    timeText: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#111827', // Darker text
+        fontVariant: ['tabular-nums'], // Monospace numbers if supported
+    },
+    endTimeText: {
+        fontSize: 13,
+        color: '#9CA3AF',
+        marginTop: 4,
+        fontVariant: ['tabular-nums'],
+    },
+    lineFilter: {
+        alignItems: 'center',
+        marginRight: 16,
+        width: 24,
+    },
+    dot: {
+        width: 28, // Slightly larger
+        height: 28,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1,
+        borderWidth: 2,
+        borderColor: '#fff', // White ring effect
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+    },
+    line: {
+        width: 2,
+        backgroundColor: '#E5E7EB',
+        flex: 1,
+        marginTop: -14,
+        marginBottom: -20,
+        zIndex: 0,
+    },
+    card: {
+        flex: 1,
+        backgroundColor: '#fff',
+        borderRadius: 16, // More rounded
+        padding: 16,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        elevation: 2,
+        borderWidth: 1,
+        borderColor: 'transparent', // Remove border if shadow is used, or keep subtle
+    },
+    itemTitle: {
+        fontSize: 17,
+        fontWeight: '700',
+        color: '#111827',
+        marginBottom: 6,
+        letterSpacing: -0.3,
+    },
+    itemSubtitle: {
+        fontSize: 15,
+        color: '#4B5563',
+        marginBottom: 10,
+        lineHeight: 22,
+    },
+    locationRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: '#F9FAFB', // Subtle background for location
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+        alignSelf: 'flex-start',
+    },
+    locationText: {
+        fontSize: 13,
+        color: '#6B7280',
+        fontWeight: '500',
+        maxWidth: '90%',
+    },
+})

@@ -1,14 +1,54 @@
-import { View, Text, StyleSheet } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native'
+import { useLocalSearchParams, Stack } from 'expo-router'
+import { useState } from 'react'
+import { useTrip } from '@/hooks/useTrip'
+import { TripHeader } from '@/components/TripHeader'
+import { DayTabs } from '@/components/DayTabs'
+import { Timeline } from '@/components/Timeline'
 
 export default function TripDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>()
+    const { trip, days, loading, error } = useTrip(id)
+    const [selectedDayIndex, setSelectedDayIndex] = useState(0)
+
+    if (loading) {
+        return (
+            <View style={styles.centerContainer}>
+                <ActivityIndicator size="large" color="#3B82F6" />
+            </View>
+        )
+    }
+
+    if (error || !trip) {
+        return (
+            <View style={styles.centerContainer}>
+                <Text style={styles.errorText}>{error || '找不到行程資料'}</Text>
+            </View>
+        )
+    }
+
+    const selectedDayId = days[selectedDayIndex]?.id
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>行程詳情</Text>
-            <Text style={styles.subtitle}>Trip ID: {id}</Text>
-            <Text style={styles.placeholder}>📍 詳細資訊開發中...</Text>
+            <Stack.Screen
+                options={{
+                    title: trip.name, // Will be overridden by headerHidden if we want custom header style, but keeping native header text is safe
+                    headerTitle: trip.name,
+                }}
+            />
+
+            <TripHeader trip={trip} />
+
+            <DayTabs
+                days={days}
+                selectedDayIndex={selectedDayIndex}
+                onSelectDay={setSelectedDayIndex}
+            />
+
+            <View style={styles.content}>
+                <Timeline tripId={trip.id} dayId={selectedDayId} />
+            </View>
         </View>
     )
 }
@@ -16,24 +56,19 @@ export default function TripDetailScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
         backgroundColor: '#F9FAFB',
     },
-    title: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#1F2937',
-        marginBottom: 8,
+    centerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 24,
     },
-    subtitle: {
+    errorText: {
         fontSize: 16,
-        color: '#6B7280',
-        marginBottom: 16,
+        color: '#EF4444',
     },
-    placeholder: {
-        fontSize: 18,
-        color: '#9CA3AF',
+    content: {
+        flex: 1,
     },
 })

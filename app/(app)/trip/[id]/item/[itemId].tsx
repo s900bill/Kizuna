@@ -1,0 +1,425 @@
+import {
+    View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity,
+    ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard,
+    TouchableWithoutFeedback, Alert
+} from 'react-native'
+import { Stack, router, useLocalSearchParams } from 'expo-router'
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { Ionicons } from '@expo/vector-icons'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useItineraryMutations } from '@/hooks/useItineraryMutations'
+import { supabase } from '@/lib/supabase'
+import { ItineraryItem } from '@/types/trip'
+import { TimePickerField } from '@/components/TimePickerField'
+
+export default function EditItineraryItemScreen() {
+    const { id: tripId, itemId } = useLocalSearchParams<{ id: string, itemId: string }>()
+    const insets = useSafeAreaInsets()
+    const { updateItem, deleteItem, loading: saving } = useItineraryMutations()
+
+    // Fetch loading state
+    const [fetching, setFetching] = useState(true)
+
+    // Refs for input navigation
+    const locationRef = useRef<TextInput>(null)
+    const notesRef = useRef<TextInput>(null)
+
+    const [form, setForm] = useState<{
+        title: string
+        type: ItineraryItem['type']
+        start_time: string
+        end_time: string
+        location_name: string
+        notes: string
+    }>({
+        title: '',
+        type: 'spot',
+        start_time: '',
+        end_time: '',
+        location_name: '',
+        notes: '',
+    })
+
+    const fetchItem = useCallback(async () => {
+        try {
+            setFetching(true)
+            const { data, error } = await supabase
+                .from('itinerary_items')
+                .select('*')
+                .eq('id', itemId)
+                .single()
+
+            if (error) throw error
+
+            if (data) {
+                setForm({
+                    title: data.title,
+                    type: data.type,
+                    start_time: data.start_time ? data.start_time.slice(0, 5) : '',
+                    end_time: data.end_time ? data.end_time.slice(0, 5) : '',
+                    location_name: data.location_name || '',
+                    notes: data.notes || '',
+                })
+            }
+        } catch (error) {
+            console.error('Error fetching item:', error)
+            Alert.alert('錯誤', '無法讀取行程資料')
+            router.back()
+        } finally {
+            setFetching(false)
+        }
+    }, [itemId])
+
+    useEffect(() => {
+        if (itemId) {
+            fetchItem()
+        }
+    }, [itemId, fetchItem])
+
+    const handleSave = async () => {
+        if (!form.title.trim()) {
+            Alert.alert('提示', '請輸入標題')
+            return
+        }
+
+        if (form.start_time && form.end_time) {
+            if (form.start_time >= form.end_time) {
+                Alert.alert('提示', '結束時間必須晚於開始時間')
+                return
+            }
+        }
+
+        const success = await updateItem(itemId, {
+            title: form.title,
+            type: form.type,
+            start_time: form.start_time || undefined,
+            end_time: form.end_time || undefined,
+            location_name: form.location_name || undefined,
+            notes: form.notes || undefined,
+        })
+
+        if (success) {
+            router.back()
+        }
+    }
+
+    const handleDelete = async () => {
+        Alert.alert(
+            '刪除行程',
+            '確定要刪除這個行程嗎？此操作無法復原。',
+            [
+                { text: '取消', style: 'cancel' },
+                {
+                    text: '刪除',
+                    style: 'destructive',
+                    onPress: async () => {
+                        const success = await deleteItem(itemId)
+                        if (success) {
+                            router.back()
+                        }
+                    }
+                }
+            ]
+        )
+    }
+
+    const types: { value: ItineraryItem['type'], label: string, icon: any }[] = [
+        { value: 'spot', label: '景點', icon: 'location' },
+        { value: 'food', label: '餐廳', icon: 'restaurant' },
+        { value: 'transport', label: '交通', icon: 'train' },
+        { value: 'shopping', label: '購物', icon: 'cart' },
+        { value: 'flight', label: '航班', icon: 'airplane' },
+        { value: 'stay', label: '住宿', icon: 'bed' },
+    ]
+
+    if (fetching) {
+        return (
+            <View style={[styles.container, styles.center]}>
+                <ActivityIndicator size="large" color="#3B82F6" />
+            </View>
+        )
+    }
+
+    return (
+        <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={[styles.container, { paddingBottom: insets.bottom }]}
+            keyboardVerticalOffset={100}
+        >
+            <Stack.Screen options={{
+                title: '編輯行程',
+                headerShown: true,
+                headerLeft: () => (
+                    <TouchableOpacity
+                        onPress={() => router.back()}
+                        style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 18,
+                            backgroundColor: '#F3F4F6', // Subtle background to define the circle
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            marginLeft: 0, // Reset margin
+                        }}
+                    >
+                        <Ionicons name="chevron-back" size={20} color="#111827" />
+                    </TouchableOpacity>
+                ),
+                headerRight: () => (
+                    <TouchableOpacity
+                        onPress={handleDelete}
+                        style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 18,
+                            backgroundColor: '#FEE2E2', // Light red background
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            marginRight: 0,
+                        }}
+                    >
+                        <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                    </TouchableOpacity>
+                )
+            }} />
+
+            <ScrollView
+                contentContainerStyle={styles.content}
+                keyboardDismissMode="on-drag"
+                keyboardShouldPersistTaps="handled"
+            >
+
+                {/* Type Selector */}
+                <Text style={styles.label}>類型</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeScroll}>
+                    {types.map((type) => (
+                        <TouchableOpacity
+                            key={type.value}
+                            style={[
+                                styles.typeButton,
+                                form.type === type.value && styles.selectedTypeButton
+                            ]}
+                            onPress={() => setForm(prev => ({ ...prev, type: type.value }))}
+                        >
+                            <Ionicons
+                                name={type.icon}
+                                size={20}
+                                color={form.type === type.value ? '#fff' : '#6B7280'}
+                            />
+                            <Text style={[
+                                styles.typeText,
+                                form.type === type.value && styles.selectedTypeText
+                            ]}>{type.label}</Text>
+                        </TouchableOpacity>
+                    ))}
+                </ScrollView>
+
+                {/* Title */}
+                <Text style={styles.label}>標題 *</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="例如：清水寺、一蘭拉麵"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.title}
+                    onChangeText={text => setForm(prev => ({ ...prev, title: text }))}
+                    returnKeyType="next"
+                    onSubmitEditing={() => locationRef.current?.focus()}
+                    blurOnSubmit={false}
+                />
+
+                {/* Time */}
+                <View style={styles.row}>
+                    <View style={styles.halfInput}>
+                        <Text style={styles.label}>開始時間</Text>
+                        <TimePickerField
+                            value={form.start_time}
+                            onChange={(t) => setForm(prev => ({ ...prev, start_time: t }))}
+                            placeholder="09:00"
+                        />
+                    </View>
+                    <View style={styles.halfInput}>
+                        <Text style={styles.label}>結束時間</Text>
+                        <TimePickerField
+                            value={form.end_time}
+                            onChange={(t) => setForm(prev => ({ ...prev, end_time: t }))}
+                            placeholder="10:30"
+                        />
+                    </View>
+                </View>
+
+                {/* Location */}
+                <Text style={styles.label}>地點</Text>
+                <TextInput
+                    ref={locationRef}
+                    style={styles.input}
+                    placeholder="搜尋地點或是輸入地址"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.location_name}
+                    onChangeText={text => setForm(prev => ({ ...prev, location_name: text }))}
+                    returnKeyType="next"
+                    onSubmitEditing={() => notesRef.current?.focus()}
+                    blurOnSubmit={false}
+                />
+
+                {/* Notes */}
+                <Text style={styles.label}>備註</Text>
+                <TextInput
+                    ref={notesRef}
+                    style={[styles.input, styles.textArea]}
+                    placeholder="輸入備註事項..."
+                    placeholderTextColor="#9CA3AF"
+                    value={form.notes}
+                    onChangeText={text => setForm(prev => ({ ...prev, notes: text }))}
+                    multiline
+                    textAlignVertical="top"
+                />
+
+            </ScrollView>
+
+            <View style={styles.footer}>
+                <TouchableOpacity
+                    style={[styles.submitButton, saving && styles.disabledButton]}
+                    onPress={handleSave}
+                    disabled={saving}
+                >
+                    {saving ? (
+                        <ActivityIndicator color="#fff" />
+                    ) : (
+                        <Text style={styles.submitButtonText}>儲存變更</Text>
+                    )}
+                </TouchableOpacity>
+            </View>
+        </KeyboardAvoidingView>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#F9FAFB',
+    },
+    center: {
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    content: {
+        padding: 24, // Comfortable padding
+        paddingBottom: 40,
+    },
+    label: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#374151', // Gray-700
+        marginBottom: 8,
+        marginTop: 24, // Distinct sections
+    },
+    input: {
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        borderRadius: 8,
+        paddingHorizontal: 16,
+        height: 48, // Standard touch target
+        fontSize: 16,
+        color: '#111827',
+        justifyContent: 'center',
+    },
+    timeButton: {
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        borderRadius: 8,
+        height: 48, // Match input height
+        paddingHorizontal: 16,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    timeButtonText: {
+        fontSize: 16,
+        color: '#111827',
+    },
+    placeholderText: {
+        color: '#9CA3AF',
+    },
+    row: {
+        flexDirection: 'row',
+        gap: 16,
+    },
+    halfInput: {
+        flex: 1,
+    },
+    textArea: {
+        height: 120, // Taller for notes
+        paddingTop: 12,
+        paddingBottom: 12,
+        textAlignVertical: 'top',
+    },
+    typeScroll: {
+        flexDirection: 'row',
+        marginBottom: 8,
+        marginHorizontal: -24, // Edge-to-edge scroll
+        paddingHorizontal: 24,
+    },
+    typeButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        borderRadius: 24, // Pill shape
+        marginRight: 12,
+        gap: 6,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 2,
+        elevation: 1,
+    },
+    selectedTypeButton: {
+        backgroundColor: '#3B82F6',
+        borderColor: '#3B82F6',
+    },
+    typeText: {
+        fontSize: 14,
+        color: '#4B5563',
+        fontWeight: '500',
+    },
+    selectedTypeText: {
+        color: '#fff',
+        fontWeight: '600',
+    },
+    footer: {
+        padding: 16,
+        paddingBottom: Platform.OS === 'ios' ? 16 : 24, // Extra safe area
+        backgroundColor: '#fff',
+        borderTopWidth: 1,
+        borderTopColor: '#F3F4F6',
+    },
+    submitButton: {
+        backgroundColor: '#3B82F6',
+        paddingVertical: 14, // Taller button
+        borderRadius: 12,
+        alignItems: 'center',
+        shadowColor: '#2563EB',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+        elevation: 4,
+    },
+    disabledButton: {
+        backgroundColor: '#93C5FD',
+        shadowOpacity: 0,
+    },
+    submitButtonText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
+        letterSpacing: 0.5,
+    },
+    deleteButtonHeader: {
+        padding: 8,
+        marginRight: -8,
+    },
+})

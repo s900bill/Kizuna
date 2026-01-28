@@ -1,7 +1,7 @@
 # Kizuna 旅遊 App - 開發任務清單
 
-**版本**: 2.0 (重新規劃)  
-**日期**: 2026-01-27
+**版本**: 2.2 (M5 完成，準備 P2)  
+**日期**: 2026-01-28
 
 ---
 
@@ -31,7 +31,6 @@
   - [x] INSERT trip_members (role='owner')
   - [x] 自動建立 trip_days (根據日期範圍)
 - [x] 成功後顯示邀請碼 (目前直接返回列表，邀請碼在列表/詳情可見)
-- [ ] 複製邀請碼功能 (移至 M5 Detail)
 
 ### ✅ M3: 加入 Trip
 - [x] 邀請碼輸入 UI
@@ -46,14 +45,15 @@
 - [x] Empty State (顯示建立/加入按鈕)
 - [x] Header: 建立按鈕、加入按鈕
 
-### 🔲 M5: Trip Detail 時間軸
-- [ ] Trip Header (名稱、日期、邀請碼)
-- [ ] Day Tabs (Day 1, Day 2...)
-- [ ] 時間軸 UI
-  - [ ] 時間段顯示
-  - [ ] 行程項目卡片
-  - [ ] 類型 icon (餐廳、景點、交通...)
-- [ ] Loading / Error / Empty 狀態
+### ✅ M5: Trip Detail 時間軸
+- [x] Trip Header (名稱、日期、邀請碼、複製功能)
+- [x] Day Tabs (Day 1, Day 2...)
+- [x] 時間軸 UI
+  - [x] 時間段顯示
+  - [x] 行程項目卡片
+  - [x] 類型 icon (餐廳、景點、交通...)
+- [x] Loading / Error / Empty 狀態
+- [x] 複製邀請碼功能 (expo-clipboard)
 
 ### 🔲 M6: 長輩模式
 - [ ] Global State 切換開關
@@ -66,7 +66,7 @@
 ## Phase 2 (重要功能)
 
 ### 🔲 P2.1: 編輯行程
-- [ ] 新增行程項目
+- [ ] 新增行程項目 表單
 - [ ] 修改行程項目
 - [ ] 刪除行程項目
 - [ ] 拖拉調整順序
@@ -101,13 +101,14 @@
 ## 當前進度
 
 **已完成**: 
-- Auth 系統
-- Trip List 基礎顯示
-- Supabase Schema Verify
+- M1-M4 Complete
+- M5 Trip Detail Complete (Header, Tabs, Timeline)
 
 **下一步**:
-- M4: 完成 Trip List UI (Header & Empty State)
-- M2: 建立 Trip 功能
+- **P2.1: 編輯行程**
+  - [x] 實作「新增行程」按鈕與表單
+  - [x] 實作 itinerary_items 的 CRUD
+  - [x] 實作行程編輯與刪除功能
 
 ---
 

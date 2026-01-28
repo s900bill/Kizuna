@@ -105,6 +105,30 @@ description: Kizuna 開發規範 - 每次開始工作前必讀
 - ✅ AsyncStorage
 - ✅ Supabase Auth
 
+- **Safe Area**: 所有頁面頂部與底部必須考慮 Safe Area。
+  - 使用 `react-native-safe-area-context` 的 `useSafeAreaInsets`。
+  - 禁止 Hardcode padding-top (如 `paddingTop: 50`)，必須是 `insets.top + N`。
+  - 若使用 `headerShown: false`，Container 必須加上 `paddingTop: insets.top`。
+- **長輩模式**: 字體大小與對比度需符合規範。
+
+### 3.6 表單交互規範 (嚴格執行)
+- **Placeholder**: 必須明確設定 `placeholderTextColor` (建議 `#9CA3AF`)，避免在 Dark Mode 或特定裝置上看無法辨識。
+- **鍵盤遮擋**: 所有表單必須包在 `KeyboardAvoidingView` + `ScrollView` (或 `KeyboardAwareScrollView`) 中。
+- **輸入流暢度**: 
+  - 設定 `returnKeyType` (如 `next`, `done`)。
+  - 實作 `onSubmitEditing` 自動 Focus 下一個欄位。
+  - 使用 `ScrollView` 的 `keyboardDismissMode="on-drag"` 與 `keyboardShouldPersistTaps="handled"` 來處理鍵盤收起，避免使用全螢幕 `TouchableWithoutFeedback` 導致導航手勢失效。
+
+### 3.6.1 表單驗證規範 (新增)
+- **必填檢查**: 必填欄位必須在 UI 上標示 (例如 `*`)，且在送出前檢查。
+- **邏輯驗證**: 
+  - 時間區間: 結束時間必須晚於開始時間 (End Time > Start Time)。
+  - 數值範圍: 金額、人數等必須為正整數。
+- **使用者回饋**: 
+  - 驗證失敗時，必須跳出明確的 `Alert.alert` 或 inline error message 告知原因。
+  - 不要讓使用者猜測為什麼按鈕沒反應。
+- **資料長度**: 文字輸入框需考慮最大長度限制，避免 UI 破版或資料庫錯誤。
+
 ---
 
 ## 4. Supabase 查詢規範
