@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { Ionicons } from '@expo/vector-icons'
+import { useSeniorMode } from '@/contexts/SeniorModeContext'
 
 type TripCardProps = {
     id: string
@@ -12,6 +13,7 @@ type TripCardProps = {
 
 export function TripCard({ id, name, startDate, endDate }: TripCardProps) {
     const router = useRouter()
+    const { fontSize } = useSeniorMode()
 
     const formatDateRange = () => {
         const start = new Date(startDate)
@@ -29,8 +31,8 @@ export function TripCard({ id, name, startDate, endDate }: TripCardProps) {
         >
             <GlassCard style={styles.card}>
                 <View style={styles.header}>
-                    <Text style={styles.name}>{name}</Text>
-                    <Text style={styles.date}>{formatDateRange()}</Text>
+                    <Text style={[styles.name, { fontSize: fontSize(18) }]}>{name}</Text>
+                    <Text style={[styles.date, { fontSize: fontSize(14) }]}>{formatDateRange()}</Text>
                 </View>
                 {/* Decoration: Subtle chevron or icon */}
                 <Ionicons name="chevron-forward" size={20} color="#9CA3AF" style={styles.chevron} />

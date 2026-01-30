@@ -55,11 +55,11 @@
 - [x] Loading / Error / Empty 狀態
 - [x] 複製邀請碼功能 (expo-clipboard)
 
-### 🔲 M6: 長輩模式
-- [ ] Global State 切換開關
-- [ ] 字體放大 (1.5x)
-- [ ] 隱藏編輯按鈕
-- [ ] 簡化資訊顯示
+### ✅ M6: 長輩模式
+- [x] Global State 切換開關 (AsyncStorage 持久化)
+- [x] 字體放大 (1.5x) - 部分元件
+- [x] 隱藏編輯按鈕 (首頁新增/加入)
+- [ ] 更多元件套用 (延後)
 
 
 ---
