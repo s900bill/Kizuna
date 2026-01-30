@@ -72,11 +72,12 @@
 - [x] 刪除行程項目
 - [ ] 拖拉調整順序 (延後)
 
-### 🔲 P2.2: 即時位置
-- [ ] expo-location 背景權限
-- [ ] Supabase Realtime 廣播
-- [ ] 地圖顯示成員位置
-- [ ] 頭像 Marker
+### ✅ P2.2: 即時位置
+- [x] expo-location 前景定位
+- [x] Supabase Realtime 廣播
+- [x] 地圖顯示成員位置
+- [x] 頭像 Marker
+- [ ] **背景定位 (需 Dev Build，延後)**
 
 ### ✅ P2.3: 費用記帳
 - [x] 記帳表單 (金額、項目、幣別)

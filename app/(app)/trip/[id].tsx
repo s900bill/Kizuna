@@ -9,9 +9,11 @@ import { TripHeader } from '@/components/TripHeader'
 import { DayTabs } from '@/components/DayTabs'
 import { Timeline } from '@/components/Timeline'
 import { ExpenseList } from '@/components/ExpenseList'
+import { TripMap } from '@/components/TripMap'
+import { useLocationSharing } from '@/hooks/useLocationSharing'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
 
-type TabType = 'timeline' | 'expenses'
+type TabType = 'timeline' | 'expenses' | 'map'
 
 export default function TripDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>()
@@ -20,6 +22,9 @@ export default function TripDetailScreen() {
     const { members } = useTripMembers(id)
     const [selectedDayIndex, setSelectedDayIndex] = useState(0)
     const [activeTab, setActiveTab] = useState<TabType>('timeline')
+
+    // Location sharing - persists across tab switches
+    const locationSharing = useLocationSharing({ tripId: id })
 
     // Refetch expenses when screen gains focus (after adding expense)
     useFocusEffect(
@@ -91,10 +96,23 @@ export default function TripDetailScreen() {
                         </View>
                     )}
                 </TouchableOpacity>
+                <TouchableOpacity
+                    style={[styles.tab, activeTab === 'map' && styles.tabActive]}
+                    onPress={() => setActiveTab('map')}
+                >
+                    <Ionicons
+                        name="map-outline"
+                        size={18}
+                        color={activeTab === 'map' ? '#1E3A8A' : '#6B7280'}
+                    />
+                    <Text style={[styles.tabText, activeTab === 'map' && styles.tabTextActive]}>
+                        地圖
+                    </Text>
+                </TouchableOpacity>
             </View>
 
             {/* Content */}
-            {activeTab === 'timeline' ? (
+            {activeTab === 'timeline' && (
                 <>
                     <DayTabs
                         days={days}
@@ -105,7 +123,9 @@ export default function TripDetailScreen() {
                         <Timeline tripId={trip.id} dayId={selectedDayId} />
                     </View>
                 </>
-            ) : (
+            )}
+
+            {activeTab === 'expenses' && (
                 <ExpenseList
                     tripId={trip.id}
                     expenses={expenses}
@@ -114,6 +134,10 @@ export default function TripDetailScreen() {
                     error={expensesError}
                     onRefresh={refetchExpenses}
                 />
+            )}
+
+            {activeTab === 'map' && (
+                <TripMap tripId={trip.id} locationSharing={locationSharing} />
             )}
         </BackgroundGradient>
     )
