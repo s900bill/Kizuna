@@ -1,19 +1,26 @@
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { ExpenseWithPayer, CURRENCY_SYMBOLS } from '@/types/expense'
 import { ExpenseCard } from '@/components/ExpenseCard'
+import { SettlementSummary } from '@/components/SettlementSummary'
 import { GlassCard } from '@/components/ui/GlassCard'
+
+interface MemberInfo {
+    userId: string
+    displayName: string
+}
 
 interface ExpenseListProps {
     tripId: string
     expenses: ExpenseWithPayer[]
+    members: MemberInfo[]
     loading: boolean
     error: string | null
     onRefresh: () => void
 }
 
-export function ExpenseList({ tripId, expenses, loading, error, onRefresh }: ExpenseListProps) {
+export function ExpenseList({ tripId, expenses, members, loading, error, onRefresh }: ExpenseListProps) {
     const router = useRouter()
 
     // Calculate total by currency
@@ -30,8 +37,7 @@ export function ExpenseList({ tripId, expenses, loading, error, onRefresh }: Exp
     }
 
     const handleExpensePress = (expenseId: string) => {
-        // TODO: Navigate to expense detail/edit screen
-        // router.push(`/trip/${tripId}/expense/${expenseId}` as any)
+        router.push(`/trip/${tripId}/expense/${expenseId}` as any)
     }
 
     if (loading) {
@@ -72,38 +78,44 @@ export function ExpenseList({ tripId, expenses, loading, error, onRefresh }: Exp
 
     return (
         <View style={styles.container}>
-            {/* Summary Card */}
-            <GlassCard style={styles.summaryCard}>
-                <Text style={styles.summaryTitle}>費用總計</Text>
-                <View style={styles.totalsRow}>
-                    {Object.entries(totals).map(([currency, amount]) => (
-                        <View key={currency} style={styles.totalItem}>
-                            <Text style={styles.totalAmount}>
-                                {CURRENCY_SYMBOLS[currency as keyof typeof CURRENCY_SYMBOLS]}
-                                {currency === 'JPY'
-                                    ? Math.round(amount).toLocaleString()
-                                    : amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-                                }
-                            </Text>
-                            <Text style={styles.totalCurrency}>{currency}</Text>
-                        </View>
+            {/* Single ScrollView for all content */}
+            <ScrollView
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
+                {/* Summary Card */}
+                <GlassCard style={styles.summaryCard}>
+                    <Text style={styles.summaryTitle}>費用總計</Text>
+                    <View style={styles.totalsRow}>
+                        {Object.entries(totals).map(([currency, amount]) => (
+                            <View key={currency} style={styles.totalItem}>
+                                <Text style={styles.totalAmount}>
+                                    {CURRENCY_SYMBOLS[currency as keyof typeof CURRENCY_SYMBOLS]}
+                                    {currency === 'JPY'
+                                        ? Math.round(amount).toLocaleString()
+                                        : amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+                                    }
+                                </Text>
+                                <Text style={styles.totalCurrency}>{currency}</Text>
+                            </View>
+                        ))}
+                    </View>
+                </GlassCard>
+
+                {/* Settlement Summary */}
+                <SettlementSummary expenses={expenses} members={members} />
+
+                {/* Expense List */}
+                <View style={styles.listContent}>
+                    {expenses.map((item) => (
+                        <ExpenseCard
+                            key={item.id}
+                            expense={item}
+                            onPress={() => handleExpensePress(item.id)}
+                        />
                     ))}
                 </View>
-            </GlassCard>
-
-            {/* Expense List */}
-            <FlatList
-                data={expenses}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                    <ExpenseCard
-                        expense={item}
-                        onPress={() => handleExpensePress(item.id)}
-                    />
-                )}
-                contentContainerStyle={styles.listContent}
-                showsVerticalScrollIndicator={false}
-            />
+            </ScrollView>
 
             {/* FAB */}
             <TouchableOpacity style={styles.fab} onPress={handleAddExpense}>
@@ -116,6 +128,9 @@ export function ExpenseList({ tripId, expenses, loading, error, onRefresh }: Exp
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+    },
+    scrollContent: {
+        paddingBottom: 100,
     },
     centered: {
         flex: 1,

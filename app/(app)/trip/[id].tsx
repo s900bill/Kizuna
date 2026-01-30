@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 import { useTrip } from '@/hooks/useTrip'
 import { useExpenses } from '@/hooks/useExpenses'
+import { useTripMembers } from '@/hooks/useTripMembers'
 import { TripHeader } from '@/components/TripHeader'
 import { DayTabs } from '@/components/DayTabs'
 import { Timeline } from '@/components/Timeline'
@@ -16,6 +17,7 @@ export default function TripDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>()
     const { trip, days, loading, error } = useTrip(id)
     const { expenses, loading: expensesLoading, error: expensesError, refetch: refetchExpenses } = useExpenses(id)
+    const { members } = useTripMembers(id)
     const [selectedDayIndex, setSelectedDayIndex] = useState(0)
     const [activeTab, setActiveTab] = useState<TabType>('timeline')
 
@@ -107,6 +109,7 @@ export default function TripDetailScreen() {
                 <ExpenseList
                     tripId={trip.id}
                     expenses={expenses}
+                    members={members}
                     loading={expensesLoading}
                     error={expensesError}
                     onRefresh={refetchExpenses}
