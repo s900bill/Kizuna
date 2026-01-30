@@ -46,8 +46,8 @@
 - [x] Header: 建立按鈕、加入按鈕
 
 ### ✅ M5: Trip Detail 時間軸
-- [x] Trip Header (名稱、日期、邀請碼、複製功能)
-- [x] Day Tabs (Day 1, Day 2...)
+- [x] Trip Header (名稱、日期、邀請碼、複製功能) [/] Glass Style Polish
+- [x] Day Tabs (Day 1, Day 2...) [/] Glass Style Polish
 - [x] 時間軸 UI
   - [x] 時間段顯示
   - [x] 行程項目卡片
@@ -60,6 +60,12 @@
 - [ ] 字體放大 (1.5x)
 - [ ] 隱藏編輯按鈕
 - [ ] 簡化資訊顯示
+
+### 🎨 Phase 3.1: Glassmorphism Visual Polish (明日待辦)
+- [ ] **Fix Text Contrast**: 背景變淡後，將文字改回深色 (Dark Navy/Gray) 以提升易讀性。
+- [ ] **Enhance Glass Effect**: 調整 Border/Shadow 或加入 Blur，讓卡片在淺色背景上更明顯。
+- [ ] **Global Rollout**: 將 Glass Style 應用到 Add/Edit Form 畫面。
+- [ ] **Trip List**: 將首頁列表也改為 Glass Style。
 
 ---
 
@@ -102,7 +108,7 @@
 
 **已完成**: 
 - M1-M4 Complete
-- M5 Trip Detail Complete (Header, Tabs, Timeline)
+- M5 Trip Detail Core Logic Complete (Visuals pending polish)
 
 **下一步**:
 - **P2.1: 編輯行程**

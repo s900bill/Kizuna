@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native'
 import { useRouter, Stack, Href } from 'expo-router'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { supabase } from '@/lib/supabase'
+import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
+import { ScreenHeader } from '@/components/ui/ScreenHeader'
+import { GlassCard } from '@/components/ui/GlassCard'
 
 export default function JoinTripScreen() {
     const router = useRouter()
@@ -50,55 +52,51 @@ export default function JoinTripScreen() {
     }
 
     return (
-        <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
-            <Stack.Screen
-                options={{
-                    title: '加入行程',
-                    headerBackTitle: '取消',
-                    headerShown: true,
-                    headerStyle: { backgroundColor: '#fff' },
-                }}
-            />
-            <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <BackgroundGradient style={styles.container}>
+            <Stack.Screen options={{ headerShown: false }} />
+            <ScreenHeader title="加入行程" />
+
+            <ScrollView contentContainerStyle={styles.content}>
                 <View style={styles.header}>
-                    <Ionicons name="ticket-outline" size={64} color="#3B82F6" style={styles.icon} />
+                    <View style={styles.iconContainer}>
+                        <Ionicons name="ticket-outline" size={48} color="#1E3A8A" />
+                    </View>
                     <Text style={styles.title}>輸入邀請碼</Text>
                     <Text style={styles.subtitle}>請輸入親友分享給您的 8 位數邀請碼</Text>
                 </View>
 
-                <View style={styles.formGroup}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="例如: AB12XY89"
-                        value={inviteCode}
-                        onChangeText={(text) => setInviteCode(text.toUpperCase())}
-                        autoCapitalize="characters"
-                        maxLength={8}
-                        autoFocus
-                    />
-                </View>
+                <GlassCard style={styles.card}>
+                    <View style={styles.formGroup}>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="例如: AB12XY89"
+                            placeholderTextColor="#9CA3AF"
+                            value={inviteCode}
+                            onChangeText={(text) => setInviteCode(text.toUpperCase())}
+                            autoCapitalize="characters"
+                            maxLength={8}
+                            autoFocus
+                        />
+                    </View>
 
-                <TouchableOpacity
-                    style={[styles.joinButton, (!inviteCode || loading) && styles.disabledButton]}
-                    onPress={handleJoin}
-                    disabled={!inviteCode || loading}
-                >
-                    {loading ? (
-                        <Text style={styles.joinButtonText}>加入中...</Text>
-                    ) : (
-                        <Text style={styles.joinButtonText}>加入行程</Text>
-                    )}
-                </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[styles.joinButton, (!inviteCode || loading) && styles.disabledButton]}
+                        onPress={handleJoin}
+                        disabled={!inviteCode || loading}
+                    >
+                        {loading ? (
+                            <ActivityIndicator color="#fff" />
+                        ) : (
+                            <Text style={styles.joinButtonText}>加入行程</Text>
+                        )}
+                    </TouchableOpacity>
+                </GlassCard>
             </ScrollView>
-        </SafeAreaView>
+        </BackgroundGradient>
     )
 }
 
 const styles = StyleSheet.create({
-    safeArea: {
-        flex: 1,
-        backgroundColor: '#fff',
-    },
     container: {
         flex: 1,
     },
@@ -109,19 +107,33 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginVertical: 32,
     },
-    icon: {
+    iconContainer: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        backgroundColor: 'rgba(255,255,255,0.6)',
+        justifyContent: 'center',
+        alignItems: 'center',
         marginBottom: 16,
+        shadowColor: '#1E3A8A',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
     },
     title: {
         fontSize: 24,
-        fontWeight: 'bold',
-        color: '#1F2937',
+        fontWeight: '800',
+        color: '#1E3A8A',
         marginBottom: 8,
     },
     subtitle: {
         fontSize: 16,
-        color: '#6B7280',
+        color: '#4B5563',
         textAlign: 'center',
+        maxWidth: 240,
+    },
+    card: {
+        padding: 32,
     },
     formGroup: {
         marginBottom: 32,
@@ -129,22 +141,30 @@ const styles = StyleSheet.create({
     input: {
         borderWidth: 2,
         borderColor: '#E5E7EB',
-        borderRadius: 12,
+        borderRadius: 16,
         padding: 16,
         fontSize: 32,
         fontWeight: 'bold',
         color: '#1F2937',
         textAlign: 'center',
         letterSpacing: 4,
+        backgroundColor: 'rgba(255,255,255,0.5)',
     },
     joinButton: {
-        backgroundColor: '#3B82F6',
+        backgroundColor: '#1E3A8A',
         padding: 16,
         borderRadius: 12,
         alignItems: 'center',
+        shadowColor: '#1E3A8A',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 4,
     },
     disabledButton: {
-        backgroundColor: '#93C5FD',
+        backgroundColor: '#9CA3AF',
+        shadowOpacity: 0,
+        opacity: 0.7,
     },
     joinButtonText: {
         color: '#fff',

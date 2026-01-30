@@ -1,5 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { Ionicons } from '@expo/vector-icons'
 
 type TripCardProps = {
     id: string
@@ -21,42 +23,47 @@ export function TripCard({ id, name, startDate, endDate }: TripCardProps) {
 
     return (
         <TouchableOpacity
-            style={styles.card}
             onPress={() => router.push(`/trip/${id}` as any)}
             activeOpacity={0.7}
+            style={styles.container}
         >
-            <View style={styles.header}>
-                <Text style={styles.name}>{name}</Text>
-                <Text style={styles.date}>{formatDateRange()}</Text>
-            </View>
+            <GlassCard style={styles.card}>
+                <View style={styles.header}>
+                    <Text style={styles.name}>{name}</Text>
+                    <Text style={styles.date}>{formatDateRange()}</Text>
+                </View>
+                {/* Decoration: Subtle chevron or icon */}
+                <Ionicons name="chevron-forward" size={20} color="#9CA3AF" style={styles.chevron} />
+            </GlassCard>
         </TouchableOpacity>
     )
 }
 
 const styles = StyleSheet.create({
+    container: {
+        marginBottom: 16,
+    },
     card: {
-        backgroundColor: '#fff',
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 12,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
+        padding: 20,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
     },
     header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+        flex: 1,
     },
     name: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: '#1F2937',
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#374151',
+        marginBottom: 4,
     },
     date: {
         fontSize: 14,
         color: '#6B7280',
+        fontWeight: '500',
+    },
+    chevron: {
+        marginLeft: 8,
     },
 })

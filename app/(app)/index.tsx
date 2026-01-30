@@ -4,6 +4,9 @@ import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTrips } from '@/hooks/useTrips'
 import { TripCard } from '@/components/TripCard'
+import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
+import { ScreenHeader } from '@/components/ui/ScreenHeader'
+import { GlassCard } from '@/components/ui/GlassCard'
 
 export default function HomeScreen() {
     const { signOut } = useAuth()
@@ -18,74 +21,68 @@ export default function HomeScreen() {
         router.push('/trip/join' as Href)
     }
 
-    const renderHeaderRight = () => (
-        <View style={styles.headerButtons}>
-            <TouchableOpacity onPress={handleJoinTrip} style={styles.iconButton}>
-                <Ionicons name="enter-outline" size={24} color="#3B82F6" />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleCreateTrip} style={styles.iconButton}>
-                <Ionicons name="add-circle-outline" size={24} color="#3B82F6" />
-            </TouchableOpacity>
-        </View>
-    )
-
-    const renderHeaderLeft = () => (
-        <TouchableOpacity onPress={signOut} style={styles.iconButton}>
-            <Ionicons name="log-out-outline" size={24} color="#EF4444" />
-        </TouchableOpacity>
-    )
+    // Custom Header is rendered in the JSX below
 
     if (loading) {
         return (
-            <View style={styles.centerContainer}>
+            <BackgroundGradient style={styles.centerContainer}>
                 <ActivityIndicator size="large" color="#3B82F6" />
                 <Text style={styles.loadingText}>載入行程中...</Text>
-            </View>
+            </BackgroundGradient>
         )
     }
 
     if (error) {
         return (
-            <View style={styles.centerContainer}>
-                <Text style={styles.errorText}>❌ {error}</Text>
-                <TouchableOpacity style={styles.retryButton} onPress={refetch}>
-                    <Text style={styles.retryButtonText}>重試</Text>
-                </TouchableOpacity>
-            </View>
+            <BackgroundGradient style={styles.centerContainer}>
+                <GlassCard style={styles.errorCard}>
+                    <Text style={styles.errorText}>❌ {error}</Text>
+                    <TouchableOpacity style={styles.retryButton} onPress={refetch}>
+                        <Text style={styles.retryButtonText}>重試</Text>
+                    </TouchableOpacity>
+                </GlassCard>
+            </BackgroundGradient>
         )
     }
 
     return (
-        <View style={styles.container}>
-            <Stack.Screen
-                options={{
-                    headerShown: true,
-                    title: '我的行程',
-                    headerRight: renderHeaderRight,
-                    headerLeft: renderHeaderLeft,
-                    headerShadowVisible: false,
-                    headerStyle: { backgroundColor: '#fff' },
-                    headerTitleStyle: { fontWeight: 'bold' },
-                }}
-            />
+        <BackgroundGradient style={styles.container}>
+            <Stack.Screen options={{ headerShown: false }} />
+
+            <View style={styles.header}>
+                <TouchableOpacity onPress={signOut} style={styles.headerButton}>
+                    <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>我的行程</Text>
+                <View style={styles.headerRight}>
+                    <TouchableOpacity onPress={handleJoinTrip} style={styles.headerButton}>
+                        <Ionicons name="enter-outline" size={24} color="#1E3A8A" />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={handleCreateTrip} style={styles.headerButton}>
+                        <Ionicons name="add-circle-outline" size={24} color="#1E3A8A" />
+                    </TouchableOpacity>
+                </View>
+            </View>
 
             {trips.length === 0 ? (
                 <View style={styles.emptyContainer}>
-                    <Ionicons name="map-outline" size={64} color="#D1D5DB" />
-                    <Text style={styles.emptyText}>還沒有行程</Text>
-                    <Text style={styles.emptySubtext}>開始規劃你的第一趟旅程吧！</Text>
+                    <GlassCard style={styles.emptyCard}>
+                        <Ionicons name="map-outline" size={64} color="#9CA3AF" style={{ alignSelf: 'center' }} />
+                        <Text style={styles.emptyText}>還沒有行程</Text>
+                        <Text style={styles.emptySubtext}>開始規劃你的第一趟旅程吧！</Text>
 
-                    <View style={styles.emptyActions}>
-                        <TouchableOpacity style={styles.primaryButton} onPress={handleCreateTrip}>
-                            <Ionicons name="add" size={20} color="#fff" />
-                            <Text style={styles.primaryButtonText}>建立新行程</Text>
-                        </TouchableOpacity>
+                        <View style={styles.emptyActions}>
+                            <TouchableOpacity style={styles.primaryButton} onPress={handleCreateTrip}>
+                                <Ionicons name="add" size={20} color="#fff" />
+                                <Text style={styles.primaryButtonText}>建立新行程</Text>
+                            </TouchableOpacity>
 
-                        <TouchableOpacity style={styles.secondaryButton} onPress={handleJoinTrip}>
-                            <Ionicons name="enter" size={20} color="#3B82F6" />
-                            <Text style={styles.secondaryButtonText}>輸入邀請碼</Text>
-                        </TouchableOpacity>
-                    </View>
+                            <TouchableOpacity style={styles.secondaryButton} onPress={handleJoinTrip}>
+                                <Ionicons name="enter" size={20} color="#1E3A8A" />
+                                <Text style={styles.secondaryButtonText}>輸入邀請碼</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </GlassCard>
                 </View>
             ) : (
                 <FlatList
@@ -102,35 +99,60 @@ export default function HomeScreen() {
                     contentContainerStyle={styles.listContent}
                 />
             )}
-        </View>
+        </BackgroundGradient>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
     },
-    headerButtons: {
+    header: {
         flexDirection: 'row',
-        gap: 16,
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingTop: 60, // Safe Area approximation + padding
+        paddingBottom: 16,
+        justifyContent: 'space-between',
     },
-    iconButton: {
-        padding: 4,
+    headerTitle: {
+        fontSize: 20,
+        fontWeight: '800',
+        color: '#1E3A8A',
+    },
+    headerRight: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    headerButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: 'rgba(255,255,255,0.6)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#fff',
     },
     listContent: {
-        padding: 16,
+        padding: 20,
+        paddingTop: 10,
     },
     centerContainer: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        padding: 24,
     },
     loadingText: {
         marginTop: 12,
         fontSize: 16,
         color: '#6B7280',
+    },
+    errorCard: {
+        padding: 24,
+        alignItems: 'center',
+        width: '100%',
     },
     errorText: {
         fontSize: 16,
@@ -152,15 +174,19 @@ const styles = StyleSheet.create({
     emptyContainer: {
         flex: 1,
         justifyContent: 'center',
-        alignItems: 'center',
+        padding: 24,
+    },
+    emptyCard: {
         padding: 32,
+        width: '100%',
     },
     emptyText: {
-        fontSize: 20,
-        fontWeight: '600',
+        fontSize: 22,
+        fontWeight: '700',
         color: '#374151',
         marginTop: 16,
         marginBottom: 8,
+        textAlign: 'center',
     },
     emptySubtext: {
         fontSize: 16,
@@ -169,39 +195,42 @@ const styles = StyleSheet.create({
         marginBottom: 32,
     },
     emptyActions: {
-        width: '100%',
         gap: 12,
     },
     primaryButton: {
-        backgroundColor: '#3B82F6',
-        paddingVertical: 12,
+        backgroundColor: '#1E3A8A',
+        paddingVertical: 14,
         paddingHorizontal: 24,
-        borderRadius: 8,
+        borderRadius: 12,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
+        shadowColor: '#1E3A8A',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
     },
     primaryButtonText: {
         color: '#fff',
         fontSize: 16,
-        fontWeight: '600',
+        fontWeight: '700',
     },
     secondaryButton: {
-        backgroundColor: '#fff',
+        backgroundColor: 'rgba(255,255,255,0.7)',
         borderWidth: 1,
-        borderColor: '#3B82F6',
-        paddingVertical: 12,
+        borderColor: '#1E3A8A',
+        paddingVertical: 14,
         paddingHorizontal: 24,
-        borderRadius: 8,
+        borderRadius: 12,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
     },
     secondaryButtonText: {
-        color: '#3B82F6',
+        color: '#1E3A8A',
         fontSize: 16,
-        fontWeight: '600',
+        fontWeight: '700',
     },
 })

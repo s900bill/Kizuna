@@ -12,6 +12,9 @@ import { useItineraryMutations } from '@/hooks/useItineraryMutations'
 import { useItineraryItems } from '@/hooks/useItineraryItems'
 import { ItineraryItem } from '@/types/trip'
 import { TimePickerField } from '@/components/TimePickerField'
+import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
+import { ScreenHeader } from '@/components/ui/ScreenHeader'
+import { GlassCard } from '@/components/ui/GlassCard'
 
 export default function AddItineraryItemScreen() {
     const { id: tripId, dayId } = useLocalSearchParams<{ id: string, dayId: string }>()
@@ -102,125 +105,126 @@ export default function AddItineraryItemScreen() {
     ]
 
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={[styles.container, { paddingBottom: insets.bottom }]}
-            keyboardVerticalOffset={100}
-        >
-            <Stack.Screen options={{
-                title: '新增行程',
-                headerShown: true,
-                headerBackTitle: '返回',
-            }} />
+        <BackgroundGradient style={styles.container}>
+            <Stack.Screen options={{ headerShown: false }} />
+            <ScreenHeader title="新增行程" />
 
-            <ScrollView
-                contentContainerStyle={styles.content}
-                keyboardDismissMode="on-drag"
-                keyboardShouldPersistTaps="handled"
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                style={{ flex: 1 }}
+                keyboardVerticalOffset={0}
             >
+                <ScrollView
+                    contentContainerStyle={[styles.content, { paddingBottom: 100 }]}
+                    keyboardDismissMode="on-drag"
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <GlassCard style={styles.card}>
+                        {/* Type Selector */}
+                        <Text style={styles.label}>類型</Text>
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeScroll}>
+                            {types.map((type) => (
+                                <TouchableOpacity
+                                    key={type.value}
+                                    style={[
+                                        styles.typeButton,
+                                        form.type === type.value && styles.selectedTypeButton
+                                    ]}
+                                    onPress={() => setForm(prev => ({ ...prev, type: type.value }))}
+                                >
+                                    <Ionicons
+                                        name={type.icon}
+                                        size={20}
+                                        color={form.type === type.value ? '#fff' : '#6B7280'}
+                                    />
+                                    <Text style={[
+                                        styles.typeText,
+                                        form.type === type.value && styles.selectedTypeText
+                                    ]}>{type.label}</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
 
-                {/* Type Selector */}
-                <Text style={styles.label}>類型</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeScroll}>
-                    {types.map((type) => (
-                        <TouchableOpacity
-                            key={type.value}
-                            style={[
-                                styles.typeButton,
-                                form.type === type.value && styles.selectedTypeButton
-                            ]}
-                            onPress={() => setForm(prev => ({ ...prev, type: type.value }))}
-                        >
-                            <Ionicons
-                                name={type.icon}
-                                size={20}
-                                color={form.type === type.value ? '#fff' : '#6B7280'}
-                            />
-                            <Text style={[
-                                styles.typeText,
-                                form.type === type.value && styles.selectedTypeText
-                            ]}>{type.label}</Text>
-                        </TouchableOpacity>
-                    ))}
+                        {/* Title */}
+                        <Text style={styles.label}>標題 *</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="例如：清水寺、一蘭拉麵"
+                            placeholderTextColor="#9CA3AF"
+                            value={form.title}
+                            onChangeText={text => setForm(prev => ({ ...prev, title: text }))}
+                            returnKeyType="next"
+                            onSubmitEditing={() => locationRef.current?.focus()}
+                            blurOnSubmit={false}
+                        />
+
+                        {/* Time */}
+                        <View style={styles.row}>
+                            <View style={styles.halfInput}>
+                                <Text style={styles.label}>開始時間</Text>
+                                <TimePickerField
+                                    value={form.start_time}
+                                    onChange={(t) => setForm(prev => ({ ...prev, start_time: t }))}
+                                    placeholder="09:00"
+                                />
+                            </View>
+                            <View style={styles.halfInput}>
+                                <Text style={styles.label}>結束時間</Text>
+                                <TimePickerField
+                                    value={form.end_time}
+                                    onChange={(t) => setForm(prev => ({ ...prev, end_time: t }))}
+                                    placeholder="10:30"
+                                />
+                            </View>
+                        </View>
+
+                        {/* Location */}
+                        <Text style={styles.label}>地點</Text>
+                        <TextInput
+                            ref={locationRef}
+                            style={styles.input}
+                            placeholder="搜尋地點或是輸入地址"
+                            placeholderTextColor="#9CA3AF"
+                            value={form.location_name}
+                            onChangeText={text => setForm(prev => ({ ...prev, location_name: text }))}
+                            returnKeyType="next"
+                            onSubmitEditing={() => notesRef.current?.focus()}
+                            blurOnSubmit={false}
+                        />
+
+                        {/* Notes */}
+                        <Text style={styles.label}>備註</Text>
+                        <TextInput
+                            ref={notesRef}
+                            style={[styles.input, styles.textArea]}
+                            placeholder="輸入備註事項..."
+                            placeholderTextColor="#9CA3AF"
+                            value={form.notes}
+                            onChangeText={text => setForm(prev => ({ ...prev, notes: text }))}
+                            multiline
+                            textAlignVertical="top"
+                        />
+                    </GlassCard>
                 </ScrollView>
 
-                {/* Title */}
-                <Text style={styles.label}>標題 *</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="例如：清水寺、一蘭拉麵"
-                    placeholderTextColor="#9CA3AF"
-                    value={form.title}
-                    onChangeText={text => setForm(prev => ({ ...prev, title: text }))}
-                    returnKeyType="next"
-                    // Skip time inputs for focus order since they are not text inputs anymore
-                    onSubmitEditing={() => locationRef.current?.focus()}
-                    blurOnSubmit={false}
-                />
-
-                {/* Time */}
-                <View style={styles.row}>
-                    <View style={styles.halfInput}>
-                        <Text style={styles.label}>開始時間</Text>
-                        <TimePickerField
-                            value={form.start_time}
-                            onChange={(t) => setForm(prev => ({ ...prev, start_time: t }))}
-                            placeholder="09:00"
-                        />
-                    </View>
-                    <View style={styles.halfInput}>
-                        <Text style={styles.label}>結束時間</Text>
-                        <TimePickerField
-                            value={form.end_time}
-                            onChange={(t) => setForm(prev => ({ ...prev, end_time: t }))}
-                            placeholder="10:30"
-                        />
-                    </View>
+                <View style={styles.footer}>
+                    {/* Glassy Footer Background */}
+                    <GlassCard style={styles.footerCard}>
+                        <TouchableOpacity
+                            style={[styles.submitButton, loading && styles.disabledButton]}
+                            onPress={handleSubmit}
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <ActivityIndicator color="#fff" />
+                            ) : (
+                                <Text style={styles.submitButtonText}>確認新增</Text>
+                            )}
+                        </TouchableOpacity>
+                    </GlassCard>
                 </View>
-
-                {/* Location */}
-                <Text style={styles.label}>地點</Text>
-                <TextInput
-                    ref={locationRef}
-                    style={styles.input}
-                    placeholder="搜尋地點或是輸入地址"
-                    placeholderTextColor="#9CA3AF"
-                    value={form.location_name}
-                    onChangeText={text => setForm(prev => ({ ...prev, location_name: text }))}
-                    returnKeyType="next"
-                    onSubmitEditing={() => notesRef.current?.focus()}
-                    blurOnSubmit={false}
-                />
-
-                {/* Notes */}
-                <Text style={styles.label}>備註</Text>
-                <TextInput
-                    ref={notesRef}
-                    style={[styles.input, styles.textArea]}
-                    placeholder="輸入備註事項..."
-                    placeholderTextColor="#9CA3AF"
-                    value={form.notes}
-                    onChangeText={text => setForm(prev => ({ ...prev, notes: text }))}
-                    multiline
-                    textAlignVertical="top"
-                />
-
-            </ScrollView>
-
-            <View style={styles.footer}>
-                <TouchableOpacity
-                    style={[styles.submitButton, loading && styles.disabledButton]}
-                    onPress={handleSubmit}
-                    disabled={loading}
-                >
-                    {loading ? (
-                        <ActivityIndicator color="#fff" />
-                    ) : (
-                        <Text style={styles.submitButtonText}>確認新增</Text>
-                    )}
-                </TouchableOpacity>
-            </View>
-        </KeyboardAvoidingView>
+            </KeyboardAvoidingView>
+        </BackgroundGradient>
     )
 }
 
@@ -236,29 +240,30 @@ const addMinutes = (timeStr: string, minutes: number) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
     },
     content: {
-        padding: 24,
-        paddingBottom: 40,
+        padding: 20,
+    },
+    card: {
+        padding: 20,
     },
     label: {
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: '600',
         color: '#374151',
         marginBottom: 8,
-        marginTop: 24,
+        marginTop: 20,
+        marginLeft: 4,
     },
     input: {
-        backgroundColor: '#fff',
+        backgroundColor: 'rgba(255,255,255,0.5)',
         borderWidth: 1,
         borderColor: '#E5E7EB',
-        borderRadius: 8,
+        borderRadius: 12,
         paddingHorizontal: 16,
-        height: 48,
+        paddingVertical: 12,
         fontSize: 16,
         color: '#111827',
-        justifyContent: 'center',
     },
     row: {
         flexDirection: 'row',
@@ -268,7 +273,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     textArea: {
-        height: 120,
+        height: 100,
         paddingTop: 12,
         paddingBottom: 12,
         textAlignVertical: 'top',
@@ -276,29 +281,24 @@ const styles = StyleSheet.create({
     typeScroll: {
         flexDirection: 'row',
         marginBottom: 8,
-        marginHorizontal: -24,
-        paddingHorizontal: 24,
+        marginHorizontal: -20,
+        paddingHorizontal: 20,
     },
     typeButton: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: 10,
         paddingHorizontal: 16,
-        backgroundColor: '#fff',
+        backgroundColor: 'rgba(255,255,255,0.7)',
         borderWidth: 1,
         borderColor: '#E5E7EB',
         borderRadius: 24, // Pill
-        marginRight: 12,
+        marginRight: 10,
         gap: 6,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 1,
     },
     selectedTypeButton: {
-        backgroundColor: '#3B82F6',
-        borderColor: '#3B82F6',
+        backgroundColor: '#1E3A8A', // Deep Blue
+        borderColor: '#1E3A8A',
     },
     typeText: {
         fontSize: 14,
@@ -310,31 +310,33 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     footer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: 20,
+    },
+    footerCard: {
         padding: 16,
-        paddingBottom: Platform.OS === 'ios' ? 16 : 24,
-        backgroundColor: '#fff',
-        borderTopWidth: 1,
-        borderTopColor: '#F3F4F6',
+        borderRadius: 20,
     },
     submitButton: {
-        backgroundColor: '#3B82F6',
-        paddingVertical: 14,
+        backgroundColor: '#1E3A8A',
+        paddingVertical: 16,
         borderRadius: 12,
         alignItems: 'center',
-        shadowColor: '#2563EB',
+        shadowColor: '#1E3A8A',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
+        shadowOpacity: 0.3,
         shadowRadius: 8,
-        elevation: 4,
     },
     disabledButton: {
-        backgroundColor: '#93C5FD',
-        shadowOpacity: 0,
+        opacity: 0.7,
     },
     submitButtonText: {
         color: '#fff',
         fontSize: 16,
-        fontWeight: '600',
+        fontWeight: '700',
         letterSpacing: 0.5,
     },
 })

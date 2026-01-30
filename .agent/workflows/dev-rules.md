@@ -129,6 +129,69 @@ description: Kizuna 開發規範 - 每次開始工作前必讀
   - 不要讓使用者猜測為什麼按鈕沒反應。
 - **資料長度**: 文字輸入框需考慮最大長度限制，避免 UI 破版或資料庫錯誤。
 
+### 3.6.2 iOS DateTimePicker 使用規範 (嚴格執行)
+iOS 的 `DateTimePicker` 與 Android 行為不同，需特別處理：
+
+**問題**: iOS `display="default"` 會顯示 Compact 內嵌日曆，滑動時會觸發 `onChange`，導致選擇器立即關閉。
+
+**正確做法**:
+1. **使用 Modal 包裝**: iOS 必須用 Modal 包住 DateTimePicker
+2. **使用 spinner 顯示**: 設定 `display="spinner"` 而非 `default`
+3. **手動關閉**: 只在用戶點「完成」按鈕時關閉 Modal，不要在 `onChange` 中關閉
+
+```tsx
+// ❌ 錯誤做法 - iOS 會立即關閉
+const onChangeDate = (event: any, date?: Date) => {
+    setShowPicker(false) // ← 這行會導致 iOS 選一下就關掉
+    if (date) setDate(date)
+}
+
+// ✅ 正確做法 - 區分平台
+const onChangeDate = (event: any, date?: Date) => {
+    if (Platform.OS === 'android') {
+        setShowPicker(false) // Android Dialog 自動關閉
+    }
+    // iOS 不在這裡關閉，由 Modal 的「完成」按鈕控制
+    if (date) setDate(date)
+}
+
+// iOS Modal 結構
+{Platform.OS === 'ios' && (
+    <Modal visible={showPicker} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+                <View style={styles.modalHeader}>
+                    <TouchableOpacity onPress={() => setShowPicker(false)}>
+                        <Text>取消</Text>
+                    </TouchableOpacity>
+                    <Text>選擇日期</Text>
+                    <TouchableOpacity onPress={() => setShowPicker(false)}>
+                        <Text>完成</Text>
+                    </TouchableOpacity>
+                </View>
+                <DateTimePicker
+                    value={date}
+                    mode="date"
+                    display="spinner"  // ← 使用 spinner
+                    onChange={onChangeDate}
+                />
+            </View>
+        </View>
+    </Modal>
+)}
+```
+
+**參考元件**: `components/TimePickerField.tsx`, `components/DatePickerField.tsx`
+
+### 3.7 UI/UX 設計規範 (嚴格執行)
+專案全面採用 "Aurora Glassmorphism" 設計風格。
+- **詳見文件**: `docs/design_system.md` (必讀)
+- **核心原則**: 
+  - 全頁使用 `BackgroundGradient`。
+  - 內容容器使用 `GlassCard`。
+  - 隱藏原生 Header，使用自定義透明 Header。
+
+
 ---
 
 ## 4. Supabase 查詢規範

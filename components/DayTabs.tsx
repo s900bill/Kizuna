@@ -56,42 +56,36 @@ export function DayTabs({ days, selectedDayIndex, onSelectDay }: DayTabsProps) {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: '#fff',
-        borderBottomWidth: 1,
-        borderBottomColor: '#E5E7EB',
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    navButton: {
-        padding: 12,
-        height: '100%',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    disabledNavButton: {
-        opacity: 0.5,
+        // backgroundColor: '#fff', // Removed
+        marginBottom: 8,
     },
     scrollContent: {
-        paddingHorizontal: 16,
+        paddingHorizontal: 20,
         paddingVertical: 12,
-        gap: 8,
+        gap: 12,
     },
     tab: {
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 20,
-        backgroundColor: '#F3F4F6',
+        paddingHorizontal: 20,
+        paddingVertical: 12,
+        borderRadius: 24,
+        backgroundColor: 'rgba(255,255,255,0.3)', // More transparent
         alignItems: 'center',
-        minWidth: 80,
+        minWidth: 88,
+        borderWidth: 1.5,
+        borderColor: 'rgba(255,255,255,0.4)',
     },
     selectedTab: {
-        backgroundColor: '#3B82F6',
+        backgroundColor: '#3B82F6', // Solid Blue for active state (better contrast)
+        borderColor: '#3B82F6',
+        shadowColor: '#2563EB',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 4,
     },
     dayText: {
-        fontSize: 14,
-        fontWeight: '600',
+        fontSize: 15,
+        fontWeight: '700',
         color: '#4B5563',
     },
     selectedDayText: {
@@ -99,8 +93,9 @@ const styles = StyleSheet.create({
     },
     dateText: {
         fontSize: 12,
-        color: '#9CA3AF',
+        color: '#6B7280',
         marginTop: 2,
+        fontWeight: '500',
     },
     selectedDateText: {
         color: '#DBEAFE',

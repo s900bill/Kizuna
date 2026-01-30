@@ -5,6 +5,7 @@ import { useTrip } from '@/hooks/useTrip'
 import { TripHeader } from '@/components/TripHeader'
 import { DayTabs } from '@/components/DayTabs'
 import { Timeline } from '@/components/Timeline'
+import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
 
 export default function TripDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>()
@@ -29,12 +30,15 @@ export default function TripDetailScreen() {
 
     const selectedDayId = days[selectedDayIndex]?.id
 
+
+
+    // ... (imports)
+
     return (
-        <View style={styles.container}>
+        <BackgroundGradient style={styles.container}>
             <Stack.Screen
                 options={{
-                    title: trip.name, // Will be overridden by headerHidden if we want custom header style, but keeping native header text is safe
-                    headerTitle: trip.name,
+                    headerShown: false,
                 }}
             />
 
@@ -49,15 +53,16 @@ export default function TripDetailScreen() {
             <View style={styles.content}>
                 <Timeline tripId={trip.id} dayId={selectedDayId} />
             </View>
-        </View>
+        </BackgroundGradient>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
+        // backgroundColor: '#F9FAFB', // Removed solid bg
     },
+    // ...
     centerContainer: {
         flex: 1,
         justifyContent: 'center',

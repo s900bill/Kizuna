@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { ItineraryItem } from '@/types/trip'
 import { useItineraryItems } from '@/hooks/useItineraryItems'
+import { GlassCard } from '@/components/ui/GlassCard'
 
 interface TimelineProps {
     tripId: string
@@ -117,22 +118,26 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
 
                         {/* Content Card */}
                         <TouchableOpacity
-                            style={styles.card}
                             onPress={() => router.push({
                                 pathname: '/trip/[id]/item/[itemId]',
                                 params: { id: tripId, itemId: item.id }
                             })}
+                            style={{ flex: 1 }} // Wrap in touchable, use GlassCard inside? 
+                        // Actually GlassCard renders a View, we can pass style.
+                        // Better: TouchableOpacity contains GlassCard.
                         >
-                            <Text style={styles.itemTitle}>{item.title}</Text>
-                            {item.subtitle && (
-                                <Text style={styles.itemSubtitle}>{item.subtitle}</Text>
-                            )}
-                            {item.location_name && (
-                                <View style={styles.locationRow}>
-                                    <Ionicons name="location-sharp" size={12} color="#9CA3AF" />
-                                    <Text style={styles.locationText} numberOfLines={1}>{item.location_name}</Text>
-                                </View>
-                            )}
+                            <GlassCard style={styles.card}>
+                                <Text style={styles.itemTitle}>{item.title}</Text>
+                                {item.subtitle && (
+                                    <Text style={styles.itemSubtitle}>{item.subtitle}</Text>
+                                )}
+                                {item.location_name && (
+                                    <View style={styles.locationRow}>
+                                        <Ionicons name="location-sharp" size={12} color="#6B7280" />
+                                        <Text style={styles.locationText} numberOfLines={1}>{item.location_name}</Text>
+                                    </View>
+                                )}
+                            </GlassCard>
                         </TouchableOpacity>
                     </View>
                 )}
@@ -150,9 +155,9 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     listContent: {
-        paddingVertical: 16, // Vertical padding only
-        paddingHorizontal: 16, // Horizontal padding
-        paddingBottom: 100, // Space for FAB
+        paddingVertical: 16,
+        paddingHorizontal: 20, // Match header/tabs
+        paddingBottom: 100,
     },
     fab: {
         position: 'absolute',
@@ -161,15 +166,16 @@ const styles = StyleSheet.create({
         width: 56,
         height: 56,
         borderRadius: 28,
-        backgroundColor: '#3B82F6',
+        backgroundColor: '#3B82F6', // Keep Solid Blue for contrast
         justifyContent: 'center',
         alignItems: 'center',
-        shadowColor: '#2563EB', // Blue shadow
+        shadowColor: '#2563EB',
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
+        shadowOpacity: 0.3,
         shadowRadius: 12,
         elevation: 8,
     },
+    // ... centerContainer styles ...
     centerContainer: {
         flex: 1,
         justifyContent: 'center',
@@ -178,8 +184,9 @@ const styles = StyleSheet.create({
         minHeight: 200,
     },
     placeholderText: {
-        color: '#9CA3AF',
+        color: '#6B7280', // Darker gray for contrast on glass
         fontSize: 15,
+        fontWeight: '500',
     },
     errorText: {
         color: '#EF4444',
@@ -208,9 +215,11 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 12,
         paddingHorizontal: 20,
-        backgroundColor: '#EFF6FF',
-        borderRadius: 24, // Pill shape
+        backgroundColor: 'rgba(255,255,255,0.6)', // Glassy button
+        borderRadius: 24,
         gap: 6,
+        borderWidth: 1,
+        borderColor: '#fff',
     },
     addButtonText: {
         color: '#3B82F6',
@@ -219,24 +228,26 @@ const styles = StyleSheet.create({
     },
     itemContainer: {
         flexDirection: 'row',
-        marginBottom: 20, // Increased spacing between items
+        marginBottom: 20,
     },
     timeColumn: {
-        width: 48,
+        width: 56,
         alignItems: 'flex-end',
-        paddingTop: 2, // Align with title visually
+        paddingTop: 0,
         marginRight: 12,
     },
     timeText: {
-        fontSize: 15,
+        fontSize: 18,
         fontWeight: '700',
-        color: '#111827', // Darker text
-        fontVariant: ['tabular-nums'], // Monospace numbers if supported
+        color: '#374151', // Gray-700: Dark gray for clear visibility on light bg
+        fontVariant: ['tabular-nums'],
+        letterSpacing: -0.5,
     },
     endTimeText: {
         fontSize: 13,
-        color: '#9CA3AF',
-        marginTop: 4,
+        fontWeight: '500',
+        color: '#9CA3AF', // Gray-400
+        marginTop: 2,
         fontVariant: ['tabular-nums'],
     },
     lineFilter: {
@@ -245,39 +256,30 @@ const styles = StyleSheet.create({
         width: 24,
     },
     dot: {
-        width: 28, // Slightly larger
+        width: 28,
         height: 28,
         borderRadius: 14,
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 1,
         borderWidth: 2,
-        borderColor: '#fff', // White ring effect
+        borderColor: '#fff',
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
+        shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
-        shadowRadius: 2,
+        shadowRadius: 4,
     },
     line: {
         width: 2,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: 'rgba(209, 213, 219, 0.5)', // Transparent Gray
         flex: 1,
         marginTop: -14,
         marginBottom: -20,
         zIndex: 0,
     },
     card: {
-        flex: 1,
-        backgroundColor: '#fff',
-        borderRadius: 16, // More rounded
         padding: 16,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-        elevation: 2,
-        borderWidth: 1,
-        borderColor: 'transparent', // Remove border if shadow is used, or keep subtle
+        // GlassCard handles bg and shadow
     },
     itemTitle: {
         fontSize: 17,
@@ -285,6 +287,9 @@ const styles = StyleSheet.create({
         color: '#111827',
         marginBottom: 6,
         letterSpacing: -0.3,
+        textShadowColor: 'rgba(0,0,0,0.1)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     itemSubtitle: {
         fontSize: 15,
@@ -296,7 +301,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        backgroundColor: '#F9FAFB', // Subtle background for location
+        backgroundColor: 'rgba(243, 244, 246, 0.5)',
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 6,
@@ -304,7 +309,7 @@ const styles = StyleSheet.create({
     },
     locationText: {
         fontSize: 13,
-        color: '#6B7280',
+        color: '#4B5563',
         fontWeight: '500',
         maxWidth: '90%',
     },

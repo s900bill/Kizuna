@@ -24,11 +24,17 @@ export function TripHeader({ trip }: TripHeaderProps) {
     }
 
     return (
-        <View style={[styles.container, { paddingTop: insets.top }]}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-                <Ionicons name="chevron-back" size={24} color="#374151" />
-                <Text style={styles.backText}>返回行程列表</Text>
-            </TouchableOpacity>
+        <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+            {/* Custom Header Bar with Back Button */}
+            <View style={styles.headerBar}>
+                <TouchableOpacity
+                    style={styles.backButton}
+                    onPress={() => router.back()}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                    <Ionicons name="chevron-back" size={24} color="#1E3A8A" />
+                </TouchableOpacity>
+            </View>
 
             {trip.cover_image && (
                 <View style={styles.coverPlaceholder} />
@@ -37,18 +43,19 @@ export function TripHeader({ trip }: TripHeaderProps) {
             <Text style={styles.title}>{trip.name}</Text>
 
             <View style={styles.row}>
-                <Ionicons name="calendar-outline" size={16} color="#6B7280" />
+                <Ionicons name="calendar-outline" size={16} color="#4B5563" />
                 <Text style={styles.dateText}>
                     {formatDate(trip.start_date)} - {formatDate(trip.end_date)}
                 </Text>
             </View>
 
             <TouchableOpacity style={styles.inviteContainer} onPress={handleCopyCode}>
+                {/* Glassy Invite Code */}
                 <View style={styles.codeLabel}>
                     <Text style={styles.codeLabelText}>邀請碼</Text>
                 </View>
                 <Text style={styles.codeText}>{trip.invite_code}</Text>
-                <Ionicons name="copy-outline" size={16} color="#3B82F6" />
+                <Ionicons name="copy-outline" size={16} color="#2563EB" />
             </TouchableOpacity>
         </View>
     )
@@ -56,74 +63,77 @@ export function TripHeader({ trip }: TripHeaderProps) {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: '#fff',
-        paddingHorizontal: 16,
-        paddingTop: 8, // Added top padding for better spacing from status bar
-        paddingBottom: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6', // Lighter border
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 2,
-        zIndex: 10,
+        // backgroundColor: '#fff', // Removed
+        paddingHorizontal: 20,
+        paddingBottom: 24,
+        // borderBottomWidth: 1, // Removed
+        // shadow... Removed
     },
-    backButton: {
+    headerBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 12, // Increased touch target
-        marginBottom: 8,
-        marginLeft: -8, // Negative margin to align icon visually
-        paddingHorizontal: 8,
-    },
-    backText: {
-        fontSize: 16,
-        color: '#4B5563', // Gray-600
-        marginLeft: 2,
-        fontWeight: '500',
-    },
-    coverPlaceholder: {
-        height: 140, // Slightly taller
-        backgroundColor: '#F3F4F6',
-        borderRadius: 12, // Medium radius
         marginBottom: 16,
     },
+    backButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 4,
+        borderWidth: 1,
+        borderColor: '#fff',
+    },
+    coverPlaceholder: {
+        height: 160,
+        backgroundColor: 'rgba(255,255,255,0.5)', // Semi-transparent placeholder
+        borderRadius: 20,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.6)',
+    },
     title: {
-        fontSize: 28, // H1
-        fontWeight: 'bold',
-        color: '#111827', // Gray-900
+        fontSize: 32,
+        fontWeight: '800',
+        color: '#1E3A8A', // Deep Blue
         marginBottom: 8,
         letterSpacing: -0.5,
+        textShadowColor: 'rgba(255,255,255,0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        marginBottom: 16,
+        marginBottom: 20,
     },
     dateText: {
-        fontSize: 15, // Body
-        color: '#6B7280', // Gray-500
-        fontWeight: '500',
+        fontSize: 15,
+        color: '#4B5563',
+        fontWeight: '600',
     },
     inviteContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#EFF6FF', // Blue-50
+        backgroundColor: 'rgba(255,255,255,0.6)', // Glassy
         paddingVertical: 8,
         paddingHorizontal: 12,
-        borderRadius: 8, // Small radius
+        borderRadius: 16,
         alignSelf: 'flex-start',
         gap: 8,
         borderWidth: 1,
-        borderColor: '#DBEAFE', // Blue-100
+        borderColor: 'rgba(255,255,255,0.8)',
     },
     codeLabel: {
         backgroundColor: '#3B82F6',
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
     },
     codeLabelText: {
         color: '#fff',
@@ -131,9 +141,9 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
     codeText: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#1D4ED8', // Blue-700
+        fontSize: 16,
+        fontWeight: '700',
+        color: '#1D4ED8',
         letterSpacing: 1,
     },
 })
