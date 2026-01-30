@@ -1,16 +1,32 @@
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native'
-import { useLocalSearchParams, Stack } from 'expo-router'
-import { useState } from 'react'
+import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native'
+import { useLocalSearchParams, Stack, useFocusEffect } from 'expo-router'
+import { useState, useCallback } from 'react'
+import { Ionicons } from '@expo/vector-icons'
 import { useTrip } from '@/hooks/useTrip'
+import { useExpenses } from '@/hooks/useExpenses'
 import { TripHeader } from '@/components/TripHeader'
 import { DayTabs } from '@/components/DayTabs'
 import { Timeline } from '@/components/Timeline'
+import { ExpenseList } from '@/components/ExpenseList'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
+
+type TabType = 'timeline' | 'expenses'
 
 export default function TripDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>()
     const { trip, days, loading, error } = useTrip(id)
+    const { expenses, loading: expensesLoading, error: expensesError, refetch: refetchExpenses } = useExpenses(id)
     const [selectedDayIndex, setSelectedDayIndex] = useState(0)
+    const [activeTab, setActiveTab] = useState<TabType>('timeline')
+
+    // Refetch expenses when screen gains focus (after adding expense)
+    useFocusEffect(
+        useCallback(() => {
+            if (activeTab === 'expenses') {
+                refetchExpenses()
+            }
+        }, [activeTab, refetchExpenses])
+    )
 
     if (loading) {
         return (
@@ -30,10 +46,6 @@ export default function TripDetailScreen() {
 
     const selectedDayId = days[selectedDayIndex]?.id
 
-
-
-    // ... (imports)
-
     return (
         <BackgroundGradient style={styles.container}>
             <Stack.Screen
@@ -44,15 +56,62 @@ export default function TripDetailScreen() {
 
             <TripHeader trip={trip} />
 
-            <DayTabs
-                days={days}
-                selectedDayIndex={selectedDayIndex}
-                onSelectDay={setSelectedDayIndex}
-            />
-
-            <View style={styles.content}>
-                <Timeline tripId={trip.id} dayId={selectedDayId} />
+            {/* Main Tab Selector */}
+            <View style={styles.tabContainer}>
+                <TouchableOpacity
+                    style={[styles.tab, activeTab === 'timeline' && styles.tabActive]}
+                    onPress={() => setActiveTab('timeline')}
+                >
+                    <Ionicons
+                        name="calendar-outline"
+                        size={18}
+                        color={activeTab === 'timeline' ? '#1E3A8A' : '#6B7280'}
+                    />
+                    <Text style={[styles.tabText, activeTab === 'timeline' && styles.tabTextActive]}>
+                        行程
+                    </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                    style={[styles.tab, activeTab === 'expenses' && styles.tabActive]}
+                    onPress={() => setActiveTab('expenses')}
+                >
+                    <Ionicons
+                        name="wallet-outline"
+                        size={18}
+                        color={activeTab === 'expenses' ? '#1E3A8A' : '#6B7280'}
+                    />
+                    <Text style={[styles.tabText, activeTab === 'expenses' && styles.tabTextActive]}>
+                        費用
+                    </Text>
+                    {expenses.length > 0 && (
+                        <View style={styles.badge}>
+                            <Text style={styles.badgeText}>{expenses.length}</Text>
+                        </View>
+                    )}
+                </TouchableOpacity>
             </View>
+
+            {/* Content */}
+            {activeTab === 'timeline' ? (
+                <>
+                    <DayTabs
+                        days={days}
+                        selectedDayIndex={selectedDayIndex}
+                        onSelectDay={setSelectedDayIndex}
+                    />
+                    <View style={styles.content}>
+                        <Timeline tripId={trip.id} dayId={selectedDayId} />
+                    </View>
+                </>
+            ) : (
+                <ExpenseList
+                    tripId={trip.id}
+                    expenses={expenses}
+                    loading={expensesLoading}
+                    error={expensesError}
+                    onRefresh={refetchExpenses}
+                />
+            )}
         </BackgroundGradient>
     )
 }
@@ -60,9 +119,7 @@ export default function TripDetailScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        // backgroundColor: '#F9FAFB', // Removed solid bg
     },
-    // ...
     centerContainer: {
         flex: 1,
         justifyContent: 'center',
@@ -73,7 +130,54 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#EF4444',
     },
+    tabContainer: {
+        flexDirection: 'row',
+        marginHorizontal: 16,
+        marginBottom: 8,
+        backgroundColor: 'rgba(255,255,255,0.5)',
+        borderRadius: 12,
+        padding: 4,
+    },
+    tab: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 10,
+        borderRadius: 10,
+        gap: 6,
+    },
+    tabActive: {
+        backgroundColor: '#fff',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
+    },
+    tabText: {
+        fontSize: 15,
+        fontWeight: '500',
+        color: '#6B7280',
+    },
+    tabTextActive: {
+        color: '#1E3A8A',
+        fontWeight: '600',
+    },
+    badge: {
+        backgroundColor: '#3B82F6',
+        borderRadius: 10,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        marginLeft: 4,
+    },
+    badgeText: {
+        fontSize: 11,
+        fontWeight: '700',
+        color: '#fff',
+    },
     content: {
         flex: 1,
     },
 })
+
