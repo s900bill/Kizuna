@@ -8,6 +8,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useItineraryMutations } from '@/hooks/useItineraryMutations'
+import { useTrip } from '@/hooks/useTrip'
 import { supabase } from '@/lib/supabase'
 import { ItineraryItem } from '@/types/trip'
 import { TimePickerField } from '@/components/TimePickerField'
@@ -16,9 +17,13 @@ export default function EditItineraryItemScreen() {
     const { id: tripId, itemId } = useLocalSearchParams<{ id: string, itemId: string }>()
     const insets = useSafeAreaInsets()
     const { updateItem, deleteItem, loading: saving } = useItineraryMutations()
+    const { days } = useTrip(tripId)
 
     // Fetch loading state
     const [fetching, setFetching] = useState(true)
+
+    // Selected day for this item
+    const [selectedDayId, setSelectedDayId] = useState<string>('')
 
     // Refs for input navigation
     const locationRef = useRef<TextInput>(null)
@@ -60,6 +65,7 @@ export default function EditItineraryItemScreen() {
                     location_name: data.location_name || '',
                     notes: data.notes || '',
                 })
+                setSelectedDayId(data.day_id)
             }
         } catch (error) {
             console.error('Error fetching item:', error)
@@ -90,6 +96,7 @@ export default function EditItineraryItemScreen() {
         }
 
         const success = await updateItem(itemId, {
+            day_id: selectedDayId,
             title: form.title,
             type: form.type,
             start_time: form.start_time || undefined,
@@ -131,6 +138,18 @@ export default function EditItineraryItemScreen() {
         { value: 'flight', label: '航班', icon: 'airplane' },
         { value: 'stay', label: '住宿', icon: 'bed' },
     ]
+
+    // Format day label
+    const getDayLabel = (dayIndex: number, date?: string) => {
+        // day_index is 1-based from database
+        const dayNum = `Day ${dayIndex}`
+        if (date) {
+            const d = new Date(date)
+            const localDate = new Date(d.getTime() + d.getTimezoneOffset() * 60000)
+            return `${dayNum} (${localDate.getMonth() + 1}/${localDate.getDate()})`
+        }
+        return dayNum
+    }
 
     if (fetching) {
         return (
@@ -188,6 +207,32 @@ export default function EditItineraryItemScreen() {
                 keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"
             >
+
+                {/* Day Selector */}
+                {days.length >= 1 && (
+                    <>
+                        <Text style={[styles.label, { marginTop: 0 }]}>選擇日期</Text>
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dayScroll}>
+                            {days.map((day) => (
+                                <TouchableOpacity
+                                    key={day.id}
+                                    style={[
+                                        styles.dayButton,
+                                        selectedDayId === day.id && styles.dayButtonSelected
+                                    ]}
+                                    onPress={() => setSelectedDayId(day.id)}
+                                >
+                                    <Text style={[
+                                        styles.dayButtonText,
+                                        selectedDayId === day.id && styles.dayButtonTextSelected
+                                    ]}>
+                                        {getDayLabel(day.day_index, day.date)}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+                    </>
+                )}
 
                 {/* Type Selector */}
                 <Text style={styles.label}>類型</Text>
@@ -421,5 +466,33 @@ const styles = StyleSheet.create({
     deleteButtonHeader: {
         padding: 8,
         marginRight: -8,
+    },
+    dayScroll: {
+        flexDirection: 'row',
+        marginBottom: 8,
+        marginHorizontal: -24,
+        paddingHorizontal: 24,
+    },
+    dayButton: {
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        borderRadius: 20,
+        marginRight: 10,
+    },
+    dayButtonSelected: {
+        backgroundColor: '#10B981',
+        borderColor: '#10B981',
+    },
+    dayButtonText: {
+        fontSize: 14,
+        color: '#4B5563',
+        fontWeight: '500',
+    },
+    dayButtonTextSelected: {
+        color: '#fff',
+        fontWeight: '600',
     },
 })

@@ -1,21 +1,16 @@
-import { useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Alert, Switch, Modal } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Alert } from 'react-native'
 import { Stack, useRouter, Href } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
-import { useAuth } from '@/contexts/AuthContext'
 import { useSeniorMode } from '@/contexts/SeniorModeContext'
 import { useTrips } from '@/hooks/useTrips'
 import { TripCard } from '@/components/TripCard'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
-import { ScreenHeader } from '@/components/ui/ScreenHeader'
 import { GlassCard } from '@/components/ui/GlassCard'
 
 export default function HomeScreen() {
-    const { signOut } = useAuth()
-    const { isSeniorMode, toggleSeniorMode, fontSize } = useSeniorMode()
+    const { isSeniorMode, fontSize } = useSeniorMode()
     const { trips, loading, error, refetch } = useTrips()
     const router = useRouter()
-    const [showSettings, setShowSettings] = useState(false)
 
     const handleCreateTrip = () => {
         router.push('/trip/create' as Href)
@@ -25,7 +20,9 @@ export default function HomeScreen() {
         router.push('/trip/join' as Href)
     }
 
-    // Custom Header is rendered in the JSX below
+    const handleOpenSettings = () => {
+        router.push('/profile' as Href)
+    }
 
     if (loading) {
         return (
@@ -54,14 +51,11 @@ export default function HomeScreen() {
             <Stack.Screen options={{ headerShown: false }} />
 
             <View style={styles.header}>
-                <TouchableOpacity onPress={signOut} style={styles.headerButton}>
-                    <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+                <TouchableOpacity onPress={handleOpenSettings} style={styles.headerButton}>
+                    <Ionicons name="person-circle-outline" size={26} color="#1E3A8A" />
                 </TouchableOpacity>
                 <Text style={[styles.headerTitle, { fontSize: fontSize(18) }]}>我的行程</Text>
                 <View style={styles.headerRight}>
-                    <TouchableOpacity onPress={() => setShowSettings(true)} style={styles.headerButton}>
-                        <Ionicons name="settings-outline" size={24} color="#1E3A8A" />
-                    </TouchableOpacity>
                     {!isSeniorMode && (
                         <>
                             <TouchableOpacity onPress={handleJoinTrip} style={styles.headerButton}>
@@ -74,51 +68,6 @@ export default function HomeScreen() {
                     )}
                 </View>
             </View>
-
-            {/* Settings Modal */}
-            <Modal
-                visible={showSettings}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setShowSettings(false)}
-            >
-                <TouchableOpacity
-                    style={styles.modalOverlay}
-                    activeOpacity={1}
-                    onPress={() => setShowSettings(false)}
-                >
-                    <GlassCard style={styles.settingsCard}>
-                        <Text style={[styles.settingsTitle, { fontSize: fontSize(18) }]}>設定</Text>
-
-                        <View style={styles.settingsRow}>
-                            <View style={styles.settingsInfo}>
-                                <Ionicons name="accessibility-outline" size={24} color="#1E3A8A" />
-                                <View style={styles.settingsText}>
-                                    <Text style={[styles.settingsLabel, { fontSize: fontSize(16) }]}>
-                                        長輩模式
-                                    </Text>
-                                    <Text style={[styles.settingsDesc, { fontSize: fontSize(12) }]}>
-                                        放大字體、簡化操作
-                                    </Text>
-                                </View>
-                            </View>
-                            <Switch
-                                value={isSeniorMode}
-                                onValueChange={toggleSeniorMode}
-                                trackColor={{ false: '#E5E7EB', true: '#3B82F6' }}
-                                thumbColor={isSeniorMode ? '#1E3A8A' : '#fff'}
-                            />
-                        </View>
-
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={() => setShowSettings(false)}
-                        >
-                            <Text style={styles.closeButtonText}>關閉</Text>
-                        </TouchableOpacity>
-                    </GlassCard>
-                </TouchableOpacity>
-            </Modal>
 
             {trips.length === 0 ? (
                 <View style={styles.emptyContainer}>

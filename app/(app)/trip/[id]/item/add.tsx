@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useItineraryMutations } from '@/hooks/useItineraryMutations'
 import { useItineraryItems } from '@/hooks/useItineraryItems'
+import { useTrip } from '@/hooks/useTrip'
 import { ItineraryItem } from '@/types/trip'
 import { TimePickerField } from '@/components/TimePickerField'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
@@ -17,14 +18,45 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader'
 import { GlassCard } from '@/components/ui/GlassCard'
 
 export default function AddItineraryItemScreen() {
-    const { id: tripId, dayId } = useLocalSearchParams<{ id: string, dayId: string }>()
+    const params = useLocalSearchParams<{
+        id: string
+        dayId: string
+        prefillTitle?: string
+        prefillType?: string
+        prefillLocation?: string
+        prefillLink?: string
+        prefillNotes?: string
+    }>()
+    const tripId = params.id
+    const initialDayId = params.dayId
+
     const insets = useSafeAreaInsets()
     const { createItem, loading } = useItineraryMutations()
-    const { items: existingItems, loading: loadingItems } = useItineraryItems(tripId, dayId)
+    const { days } = useTrip(tripId)
+
+    // Selected day - default to the one passed in params
+    const [selectedDayId, setSelectedDayId] = useState(initialDayId)
+
+    // Auto-select first day if no day was passed in params
+    useEffect(() => {
+        if (!selectedDayId && days.length > 0) {
+            setSelectedDayId(days[0].id)
+        }
+    }, [days, selectedDayId])
+
+    const { items: existingItems, loading: loadingItems } = useItineraryItems(tripId, selectedDayId)
 
     // Refs for input navigation
     const locationRef = useRef<TextInput>(null)
     const notesRef = useRef<TextInput>(null)
+
+    // Map wishlist type to itinerary type
+    const mapType = (type?: string): ItineraryItem['type'] => {
+        if (type === 'food') return 'food'
+        if (type === 'shopping') return 'shopping'
+        if (type === 'stay') return 'stay'
+        return 'spot'
+    }
 
     const [form, setForm] = useState<{
         title: string
@@ -34,12 +66,12 @@ export default function AddItineraryItemScreen() {
         location_name: string
         notes: string
     }>({
-        title: '',
-        type: 'spot',
+        title: params.prefillTitle || '',
+        type: mapType(params.prefillType),
         start_time: '',
         end_time: '',
-        location_name: '',
-        notes: '',
+        location_name: params.prefillLocation || '',
+        notes: params.prefillNotes || '',
     })
 
     // Auto-fill time based on last item
@@ -67,6 +99,11 @@ export default function AddItineraryItemScreen() {
     }, [loadingItems, existingItems])
 
     const handleSubmit = async () => {
+        if (!selectedDayId) {
+            Alert.alert('提示', '請選擇日期')
+            return
+        }
+
         if (!form.title.trim()) {
             Alert.alert('提示', '請輸入標題')
             return
@@ -81,7 +118,7 @@ export default function AddItineraryItemScreen() {
 
         const success = await createItem({
             trip_id: tripId,
-            day_id: dayId,
+            day_id: selectedDayId,
             title: form.title,
             type: form.type,
             start_time: form.start_time || undefined,
@@ -104,6 +141,19 @@ export default function AddItineraryItemScreen() {
         { value: 'stay', label: '住宿', icon: 'bed' },
     ]
 
+    // Format day label
+    const getDayLabel = (dayIndex: number, date?: string) => {
+        // day_index is 1-based from database
+        const dayNum = `Day ${dayIndex}`
+        if (date) {
+            const d = new Date(date)
+            // Adjust for timezone offset
+            const localDate = new Date(d.getTime() + d.getTimezoneOffset() * 60000)
+            return `${dayNum} (${localDate.getMonth() + 1}/${localDate.getDate()})`
+        }
+        return dayNum
+    }
+
     return (
         <BackgroundGradient style={styles.container}>
             <Stack.Screen options={{ headerShown: false }} />
@@ -120,6 +170,32 @@ export default function AddItineraryItemScreen() {
                     keyboardShouldPersistTaps="handled"
                 >
                     <GlassCard style={styles.card}>
+                        {/* Day Selector */}
+                        {days.length >= 1 && (
+                            <>
+                                <Text style={styles.label}>選擇日期</Text>
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dayScroll}>
+                                    {days.map((day) => (
+                                        <TouchableOpacity
+                                            key={day.id}
+                                            style={[
+                                                styles.dayButton,
+                                                selectedDayId === day.id && styles.dayButtonSelected
+                                            ]}
+                                            onPress={() => setSelectedDayId(day.id)}
+                                        >
+                                            <Text style={[
+                                                styles.dayButtonText,
+                                                selectedDayId === day.id && styles.dayButtonTextSelected
+                                            ]}>
+                                                {getDayLabel(day.day_index, day.date)}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </ScrollView>
+                            </>
+                        )}
+
                         {/* Type Selector */}
                         <Text style={styles.label}>類型</Text>
                         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeScroll}>
@@ -283,6 +359,34 @@ const styles = StyleSheet.create({
         marginBottom: 8,
         marginHorizontal: -20,
         paddingHorizontal: 20,
+    },
+    dayScroll: {
+        flexDirection: 'row',
+        marginBottom: 8,
+        marginHorizontal: -20,
+        paddingHorizontal: 20,
+    },
+    dayButton: {
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        borderRadius: 20,
+        marginRight: 10,
+    },
+    dayButtonSelected: {
+        backgroundColor: '#10B981',
+        borderColor: '#10B981',
+    },
+    dayButtonText: {
+        fontSize: 14,
+        color: '#4B5563',
+        fontWeight: '500',
+    },
+    dayButtonTextSelected: {
+        color: '#fff',
+        fontWeight: '600',
     },
     typeButton: {
         flexDirection: 'row',

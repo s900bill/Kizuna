@@ -10,10 +10,11 @@ import { DayTabs } from '@/components/DayTabs'
 import { Timeline } from '@/components/Timeline'
 import { ExpenseList } from '@/components/ExpenseList'
 import { TripMap } from '@/components/TripMap'
+import { WishlistTab } from '@/components/WishlistTab'
 import { useLocationSharing } from '@/hooks/useLocationSharing'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
 
-type TabType = 'timeline' | 'expenses' | 'map'
+type TabType = 'timeline' | 'expenses' | 'wishlist' | 'map'
 
 export default function TripDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>()
@@ -97,6 +98,19 @@ export default function TripDetailScreen() {
                     )}
                 </TouchableOpacity>
                 <TouchableOpacity
+                    style={[styles.tab, activeTab === 'wishlist' && styles.tabActive]}
+                    onPress={() => setActiveTab('wishlist')}
+                >
+                    <Ionicons
+                        name="heart-outline"
+                        size={18}
+                        color={activeTab === 'wishlist' ? '#1E3A8A' : '#6B7280'}
+                    />
+                    <Text style={[styles.tabText, activeTab === 'wishlist' && styles.tabTextActive]}>
+                        想去
+                    </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
                     style={[styles.tab, activeTab === 'map' && styles.tabActive]}
                     onPress={() => setActiveTab('map')}
                 >
@@ -134,6 +148,10 @@ export default function TripDetailScreen() {
                     error={expensesError}
                     onRefresh={refetchExpenses}
                 />
+            )}
+
+            {activeTab === 'wishlist' && (
+                <WishlistTab tripId={trip.id} />
             )}
 
             {activeTab === 'map' && (
