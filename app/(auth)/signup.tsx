@@ -6,12 +6,13 @@ import { useAuth } from '@/contexts/AuthContext'
 export default function SignUpScreen() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
     const [displayName, setDisplayName] = useState('')
     const [loading, setLoading] = useState(false)
     const { signUp } = useAuth()
 
     const handleSignUp = async () => {
-        if (!email || !password || !displayName) {
+        if (!email || !password || !confirmPassword || !displayName) {
             Alert.alert('錯誤', '請填寫所有欄位')
             return
         }
@@ -21,12 +22,22 @@ export default function SignUpScreen() {
             return
         }
 
+        if (password !== confirmPassword) {
+            Alert.alert('錯誤', '兩次輸入的密碼不一致')
+            return
+        }
+
         setLoading(true)
         const { error } = await signUp(email, password, displayName)
         setLoading(false)
 
         if (error) {
-            Alert.alert('註冊失敗', error.message)
+            console.log('Signup error:', error)
+            if (error.message.includes('User already registered') || (error as any).status === 422) {
+                Alert.alert('註冊失敗', '此 Email 已經被註冊過了')
+            } else {
+                Alert.alert('註冊失敗', error.message)
+            }
         } else {
             Alert.alert('註冊成功', '請檢查您的 Email 進行驗證')
         }
@@ -60,6 +71,14 @@ export default function SignUpScreen() {
                     placeholderTextColor="#9CA3AF"
                     value={password}
                     onChangeText={setPassword}
+                    secureTextEntry
+                />
+                <TextInput
+                    style={styles.input}
+                    placeholder="確認密碼"
+                    placeholderTextColor="#9CA3AF"
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
                     secureTextEntry
                 />
 

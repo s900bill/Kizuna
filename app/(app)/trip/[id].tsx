@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'rea
 import { useLocalSearchParams, Stack, useFocusEffect } from 'expo-router'
 import { useState, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons'
+import { useAuth } from '@/contexts/AuthContext'
 import { useTrip } from '@/hooks/useTrip'
 import { useExpenses } from '@/hooks/useExpenses'
 import { useTripMembers } from '@/hooks/useTripMembers'
@@ -18,6 +19,7 @@ type TabType = 'timeline' | 'expenses' | 'wishlist' | 'map'
 
 export default function TripDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>()
+    const { user } = useAuth()
     const { trip, days, loading, error } = useTrip(id)
     const { expenses, loading: expensesLoading, error: expensesError, refetch: refetchExpenses } = useExpenses(id)
     const { members } = useTripMembers(id)
@@ -54,6 +56,10 @@ export default function TripDetailScreen() {
 
     const selectedDayId = days[selectedDayIndex]?.id
 
+    const isOwner = members.find(m => m.userId === user?.id)?.role === 'owner'
+
+    // ... checks
+
     return (
         <BackgroundGradient style={styles.container}>
             <Stack.Screen
@@ -62,7 +68,7 @@ export default function TripDetailScreen() {
                 }}
             />
 
-            <TripHeader trip={trip} />
+            <TripHeader trip={trip} isOwner={isOwner || false} />
 
             {/* Main Tab Selector */}
             <View style={styles.tabContainer}>

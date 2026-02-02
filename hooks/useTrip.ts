@@ -48,5 +48,20 @@ export function useTrip(tripId: string) {
         loadTrip()
     }, [loadTrip])
 
-    return { trip, days, loading, error, refetch: loadTrip }
+    const deleteTrip = async () => {
+        try {
+            const { error } = await supabase
+                .from('trips')
+                .delete()
+                .eq('id', tripId)
+
+            if (error) throw error
+            return { error: null }
+        } catch (err) {
+            console.error('Error deleting trip:', err)
+            return { error: err as Error }
+        }
+    }
+
+    return { trip, days, loading, error, refetch: loadTrip, deleteTrip }
 }

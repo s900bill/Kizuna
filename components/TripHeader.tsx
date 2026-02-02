@@ -5,11 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Trip } from '@/types/trip'
 import { router } from 'expo-router'
 
+import { DeleteTripButton } from './DeleteTripButton'
+
 interface TripHeaderProps {
     trip: Trip
+    isOwner: boolean
 }
 
-export function TripHeader({ trip }: TripHeaderProps) {
+export function TripHeader({ trip, isOwner }: TripHeaderProps) {
     const insets = useSafeAreaInsets()
 
     const formatDate = (dateString: string) => {
@@ -34,6 +37,10 @@ export function TripHeader({ trip }: TripHeaderProps) {
                 >
                     <Ionicons name="chevron-back" size={24} color="#1E3A8A" />
                 </TouchableOpacity>
+
+                {isOwner && (
+                    <DeleteTripButton tripId={trip.id} tripName={trip.name} isOwner={isOwner} />
+                )}
             </View>
 
             {trip.cover_image && (
@@ -49,13 +56,11 @@ export function TripHeader({ trip }: TripHeaderProps) {
                 </Text>
             </View>
 
+            {/* Subtle Invite Code */}
             <TouchableOpacity style={styles.inviteContainer} onPress={handleCopyCode}>
-                {/* Glassy Invite Code */}
-                <View style={styles.codeLabel}>
-                    <Text style={styles.codeLabelText}>邀請碼</Text>
-                </View>
+                <Text style={styles.codeLabelText}>邀請碼:</Text>
                 <Text style={styles.codeText}>{trip.invite_code}</Text>
-                <Ionicons name="copy-outline" size={16} color="#2563EB" />
+                <Ionicons name="copy-outline" size={14} color="#6B7280" />
             </TouchableOpacity>
         </View>
     )
@@ -72,8 +77,10 @@ const styles = StyleSheet.create({
     headerBar: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between', // Changed to space-between for back button and delete button
         marginBottom: 16,
     },
+    // ... existing backButton/cover ...
     backButton: {
         width: 40,
         height: 40,
@@ -120,30 +127,30 @@ const styles = StyleSheet.create({
     inviteContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.6)', // Glassy
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: 16,
+        // Removed glassy bg
+        // backgroundColor: 'rgba(255,255,255,0.6)', 
+        // paddingVertical: 8,
+        // paddingHorizontal: 12,
+        // borderRadius: 16,
         alignSelf: 'flex-start',
-        gap: 8,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.8)',
+        gap: 6,
+        opacity: 0.7,
+        // borderWidth: 1,
+        // borderColor: 'rgba(255,255,255,0.8)',
     },
     codeLabel: {
-        backgroundColor: '#3B82F6',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 8,
+        // Removed
     },
     codeLabelText: {
-        color: '#fff',
-        fontSize: 11,
-        fontWeight: '700',
+        color: '#6B7280',
+        fontSize: 13,
+        fontWeight: '500',
     },
     codeText: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: '#1D4ED8',
-        letterSpacing: 1,
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#4B5563',
+        letterSpacing: 0.5,
+        fontFamily: 'monospace', // Ensure mono if possible
     },
 })
