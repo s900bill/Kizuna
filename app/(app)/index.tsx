@@ -1,11 +1,15 @@
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Alert } from 'react-native'
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Dimensions, ActivityIndicator } from 'react-native'
 import { Stack, useRouter, Href } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useSeniorMode } from '@/contexts/SeniorModeContext'
 import { useTrips } from '@/hooks/useTrips'
+import { useAuth } from '@/contexts/AuthContext'
 import { TripCard } from '@/components/TripCard'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
 import { GlassCard } from '@/components/ui/GlassCard'
+import { supabase } from '@/lib/supabase'
+
+const { width } = Dimensions.get('window')
 
 export default function HomeScreen() {
     const { isSeniorMode, fontSize } = useSeniorMode()
@@ -24,9 +28,14 @@ export default function HomeScreen() {
         router.push('/profile' as Href)
     }
 
+    const handleLogout = async () => {
+        await supabase.auth.signOut()
+    }
+
     if (loading) {
         return (
             <BackgroundGradient style={styles.centerContainer}>
+                <Stack.Screen options={{ headerShown: false }} />
                 <ActivityIndicator size="large" color="#3B82F6" />
                 <Text style={styles.loadingText}>載入行程中...</Text>
             </BackgroundGradient>
@@ -36,6 +45,7 @@ export default function HomeScreen() {
     if (error) {
         return (
             <BackgroundGradient style={styles.centerContainer}>
+                <Stack.Screen options={{ headerShown: false }} />
                 <GlassCard style={styles.errorCard}>
                     <Text style={styles.errorText}>❌ {error}</Text>
                     <TouchableOpacity style={styles.retryButton} onPress={refetch}>
@@ -56,6 +66,9 @@ export default function HomeScreen() {
                 </TouchableOpacity>
                 <Text style={[styles.headerTitle, { fontSize: fontSize(18) }]}>我的行程</Text>
                 <View style={styles.headerRight}>
+                    <TouchableOpacity onPress={() => router.push('/phrases' as Href)} style={styles.headerButton}>
+                        <Ionicons name="language-outline" size={24} color="#1E3A8A" />
+                    </TouchableOpacity>
                     {!isSeniorMode && (
                         <>
                             <TouchableOpacity onPress={handleJoinTrip} style={styles.headerButton}>
@@ -102,6 +115,9 @@ export default function HomeScreen() {
                         />
                     )}
                     contentContainerStyle={styles.listContent}
+                    refreshControl={
+                        <RefreshControl refreshing={loading} onRefresh={refetch} />
+                    }
                 />
             )}
         </BackgroundGradient>
@@ -238,63 +254,4 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '700',
     },
-    modalOverlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 24,
-    },
-    settingsCard: {
-        width: '100%',
-        maxWidth: 360,
-        padding: 24,
-    },
-    settingsTitle: {
-        fontSize: 18,
-        fontWeight: '700',
-        color: '#1E3A8A',
-        marginBottom: 20,
-        textAlign: 'center',
-    },
-    settingsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingVertical: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: '#E5E7EB',
-    },
-    settingsInfo: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        flex: 1,
-    },
-    settingsText: {
-        flex: 1,
-    },
-    settingsLabel: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: '#374151',
-    },
-    settingsDesc: {
-        fontSize: 12,
-        color: '#6B7280',
-        marginTop: 2,
-    },
-    closeButton: {
-        marginTop: 20,
-        padding: 14,
-        backgroundColor: '#1E3A8A',
-        borderRadius: 10,
-        alignItems: 'center',
-    },
-    closeButtonText: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: '600',
-    },
 })
-
