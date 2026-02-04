@@ -9,9 +9,10 @@ type TripCardProps = {
     name: string
     startDate: string
     endDate: string
+    onPress?: () => void
 }
 
-export function TripCard({ id, name, startDate, endDate }: TripCardProps) {
+export function TripCard({ id, name, startDate, endDate, onPress }: TripCardProps) {
     const router = useRouter()
     const { fontSize } = useSeniorMode()
 
@@ -23,9 +24,17 @@ export function TripCard({ id, name, startDate, endDate }: TripCardProps) {
         return `${start.getMonth() + 1}/${start.getDate()} - ${end.getMonth() + 1}/${end.getDate()} (${days}天)`
     }
 
+    const handlePress = () => {
+        if (onPress) {
+            onPress()
+        } else {
+            router.push(`/trip/${id}` as any)
+        }
+    }
+
     return (
         <TouchableOpacity
-            onPress={() => router.push(`/trip/${id}` as any)}
+            onPress={handlePress}
             activeOpacity={0.7}
             style={styles.container}
         >

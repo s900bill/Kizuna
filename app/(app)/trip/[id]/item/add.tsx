@@ -16,6 +16,8 @@ import { TimePickerField } from '@/components/TimePickerField'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
 import { ScreenHeader } from '@/components/ui/ScreenHeader'
 import { GlassCard } from '@/components/ui/GlassCard'
+import { WishlistSelector } from '@/components/WishlistSelector'
+import { useWishlist } from '@/hooks/useWishlist'
 
 export default function AddItineraryItemScreen() {
     const params = useLocalSearchParams<{
@@ -33,6 +35,13 @@ export default function AddItineraryItemScreen() {
     const insets = useSafeAreaInsets()
     const { createItem, loading } = useItineraryMutations()
     const { days } = useTrip(tripId)
+    const { markAsAdded } = useWishlist(tripId) // For updating wishlist item status
+
+    // Wishlist Selector State
+    const [wishlistModalVisible, setWishlistModalVisible] = useState(false)
+    const [wishlistSourceId, setWishlistSourceId] = useState<string | null>(null)
+
+    // ... existing day selection state ...
 
     // Selected day - default to the one passed in params
     const [selectedDayId, setSelectedDayId] = useState(initialDayId)
@@ -58,6 +67,7 @@ export default function AddItineraryItemScreen() {
         return 'spot'
     }
 
+    // ... existing form state ...
     const [form, setForm] = useState<{
         title: string
         type: ItineraryItem['type']
@@ -98,6 +108,19 @@ export default function AddItineraryItemScreen() {
         }
     }, [loadingItems, existingItems])
 
+    const handleWishlistSelect = (item: any) => {
+        setForm(prev => ({
+            ...prev,
+            title: item.title,
+            type: mapType(item.type),
+            location_name: item.location_name || prev.location_name,
+            notes: item.notes || prev.notes,
+            // Keep time as is (auto-calculated)
+        }))
+        setWishlistSourceId(item.id)
+        setWishlistModalVisible(false)
+    }
+
     const handleSubmit = async () => {
         if (!selectedDayId) {
             Alert.alert('提示', '請選擇日期')
@@ -128,6 +151,10 @@ export default function AddItineraryItemScreen() {
         })
 
         if (success) {
+            // If created from wishlist, mark as added
+            if (wishlistSourceId) {
+                await markAsAdded(wishlistSourceId)
+            }
             router.back()
         }
     }
@@ -170,6 +197,15 @@ export default function AddItineraryItemScreen() {
                     keyboardShouldPersistTaps="handled"
                 >
                     <GlassCard style={styles.card}>
+                        {/* Wishlist Button */}
+                        <TouchableOpacity
+                            style={styles.wishlistButton}
+                            onPress={() => setWishlistModalVisible(true)}
+                        >
+                            <Ionicons name="heart" size={20} color="#EC4899" />
+                            <Text style={styles.wishlistButtonText}>從口袋名單選擇</Text>
+                        </TouchableOpacity>
+
                         {/* Day Selector */}
                         {days.length >= 1 && (
                             <>
@@ -300,6 +336,13 @@ export default function AddItineraryItemScreen() {
                     </GlassCard>
                 </View>
             </KeyboardAvoidingView>
+
+            <WishlistSelector
+                tripId={tripId}
+                visible={wishlistModalVisible}
+                onClose={() => setWishlistModalVisible(false)}
+                onSelect={handleWishlistSelect}
+            />
         </BackgroundGradient>
     )
 }
@@ -442,5 +485,23 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '700',
         letterSpacing: 0.5,
+    },
+    wishlistButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#FDF2F8', // Light Pink
+        paddingVertical: 12,
+        borderRadius: 12,
+        marginBottom: 20,
+        gap: 8,
+        borderWidth: 1,
+        borderColor: '#FBCFE8',
+        borderStyle: 'dashed',
+    },
+    wishlistButtonText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#DB2777',
     },
 })

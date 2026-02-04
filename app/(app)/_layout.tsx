@@ -1,11 +1,16 @@
 import { Stack } from 'expo-router'
 
+// import { ShareIntentListener } from '@/components/ShareIntentListener'
+
 export default function AppLayout() {
     return (
-        <Stack
-            screenOptions={{
-                headerShown: false,
-            }}
-        />
+        <>
+            {/* <ShareIntentListener /> */}
+            <Stack
+                screenOptions={{
+                    headerShown: false,
+                }}
+            />
+        </>
     )
 }

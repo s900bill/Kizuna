@@ -93,15 +93,28 @@
 
 ## Phase 3 (進階功能)
 
-
 - [ ] P3.1: 口袋名單
   - [x] 基本 CRUD
-  - [x] 貼連結自動辨識
+  - [x] 貼連結自動辨識 (Google Places API) <!-- id: 20 -->
+  - [ ] 移除刪除線，改顯示「已在 Day X」 <!-- id: 21 -->
+  - [ ] 允許重複添加到行程 <!-- id: 22 -->
   - [ ] Google 地圖清單同步 (需 OAuth)
   - [ ] 分享功能 (Deep Link)
-- [ ] P3.2: 離線快取 (MMKV)
-- [x] P3.3: 日語會話 + TTS
-- [ ] P3.4: AI 增強 (收據掃描、語音記帳)
+  - [x] 新增行程時可從口袋名單選擇 <!-- id: 12 -->
+- [ ] P3.2: 行程編輯優化
+  - [ ] 新增行程預設時間接續上一筆結束時間 <!-- id: 23 -->
+  - [ ] 新增「連結」輸入欄位 (自動帶入 Google 連結) <!-- id: 24 -->
+  - [ ] 拖拉調整順序 <!-- id: 7 -->
+- [ ] P3.3: 離線快取 (MMKV)
+- [x] P3.4: 日語會話 + TTS
+- [ ] P3.5: 資料擴充準備
+  - [ ] `wishlist_items` ↔ `itinerary_items` 關聯設計 <!-- id: 25 -->
+  - [ ] 預留 `place_id`, `phone`, `opening_hours` 欄位 <!-- id: 26 -->
+- [ ] P3.6: 交通時間規劃
+  - [ ] 行程間移動時間預估 (Google Directions API) <!-- id: 50 -->
+  - [ ] 自動/手動插入交通行程 <!-- id: 51 -->
+  - [ ] 移動種類選擇 (步行/電車/計程車/自駕) <!-- id: 52 -->
+  - [ ] 時間軸顯示交通連接線 <!-- id: 53 -->
 
 ---
 
@@ -126,17 +139,53 @@
 
 ---
 
+## Phase 5 (架構優化)
+
+- [ ] P5.1: 日誌系統
+  - [ ] 建立 `lib/logger.ts` 統一日誌介面 <!-- id: 40 -->
+  - [ ] 區分 Development / Production 層級 <!-- id: 41 -->
+  - [ ] 整合錯誤追蹤服務 (Sentry / LogRocket) <!-- id: 42 -->
+- [ ] P5.2: API Service 層
+  - [ ] 建立 `lib/services/` 目錄結構 <!-- id: 43 -->
+  - [ ] 遷移 Google Places API 到 Service <!-- id: 44 -->
+  - [ ] 統一錯誤處理與回傳格式 <!-- id: 45 -->
+- [ ] P5.3: 安全性強化
+  - [ ] SecureStore 取代 AsyncStorage 存 Token <!-- id: 46 -->
+  - [ ] 檢查現有 RLS 政策完整性 <!-- id: 47 -->
+
+---
+
+## Phase 6 (AI 與 Freemium)
+
+- [ ] P6.1: Freemium 計次系統
+  - [ ] 設計 `user_usage` 資料表 <!-- id: 27 -->
+  - [ ] API 呼叫計次邏輯 <!-- id: 28 -->
+  - [ ] 免費/付費額度限制 <!-- id: 29 -->
+- [ ] P6.2: AI 對話助手 (Google Gemini)
+  - [ ] 聊天 UI/UX (FAB + Bottom Sheet) <!-- id: 30 -->
+  - [ ] Edge Function 整合 Gemini API <!-- id: 31 -->
+  - [ ] AI 可存取行程與願望清單 <!-- id: 32 -->
+  - [ ] 行程規劃建議功能 <!-- id: 33 -->
+
+---
+
 ## 當前進度
 
 **已完成**: 
 - M1-M6 Complete
 - P2.1-P2.4 Complete
-- P3.1, P3.3 Complete
+- P3.1 口袋名單基本 CRUD + Google 連結解析
+- P3.4 日語會話 + TTS
 - P4.1 Complete
 
+**進行中**:
+- **P3.1**: 口袋名單 UI 優化 (移除刪除線、顯示 Day X)
+- **P3.2**: 行程編輯優化 (預設時間、連結欄位)
+
 **下一步**:
-- **P3.2: 離線快取 (MMKV)**
-- **拖拉調整順序** (待重新評估實作方式)
+- **P3.5**: 資料庫欄位擴充準備
+- **P5.1**: Freemium 計次系統設計
+- **P5.2**: AI 對話助手 (Google Gemini)
 
 ---
 

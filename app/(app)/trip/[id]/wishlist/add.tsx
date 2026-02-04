@@ -4,7 +4,7 @@ import { Stack, useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import * as Clipboard from 'expo-clipboard'
 import { useWishlist } from '@/hooks/useWishlist'
-import { parseGoogleMapsLink, isLocationLink } from '@/lib/parsePlaceLink'
+import { parseGoogleMapsLink, isLocationLink, extractInfoFromHtml } from '@/lib/parsePlaceLink'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
 import { ScreenHeader } from '@/components/ui/ScreenHeader'
 import { GlassCard } from '@/components/ui/GlassCard'
@@ -51,33 +51,38 @@ export default function AddWishlistScreen() {
     const parseAndApply = async (url: string) => {
         setParsing(true)
         try {
-            let urlToParse = url
-
-            // Try to expand short URL first
-            if (url.includes('goo.gl/maps') || url.includes('maps.app.goo.gl')) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'GET',
-                        redirect: 'follow'
-                    })
-                    if (response.url && response.url !== url) {
-                        urlToParse = response.url
-                    }
-                } catch (e) {
-                    // If expansion fails, just use the original URL
-                    console.log('Could not expand short URL, using original')
-                }
+            // Get API Key from env
+            const apiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
+            if (!apiKey) {
+                console.warn('Missing Google Maps API Key')
+                Alert.alert('設定錯誤', '缺少 Google Maps API Key，無法解析連結。')
+                return false
             }
 
-            const parsed = parseGoogleMapsLink(urlToParse)
+            const parsed = await parseGoogleMapsLink(url, apiKey)
+
             if (parsed) {
                 if (parsed.title) setTitle(parsed.title)
+                if (parsed.address) setLocationName(parsed.address)
                 if (parsed.type) setType(parsed.type)
-                setLink(url) // Keep original link
+
+                // If we got a location from API, maybe we want to store it (not yet in schema)
+                // But we have address map to locationName
+
+                // Update link if it was expanded
+                if (parsed.link && parsed.link !== link) {
+                    setLink(parsed.link)
+                } else {
+                    setLink(url)
+                }
+
                 return true
+            } else {
+                Alert.alert('解析失敗', '無法從此連結辨識地點資訊，請手動輸入。')
             }
         } catch (e) {
             console.error('Error parsing link:', e)
+            Alert.alert('解析錯誤', '發生未預期的錯誤')
         } finally {
             setParsing(false)
         }

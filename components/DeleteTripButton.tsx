@@ -31,7 +31,7 @@ export function DeleteTripButton({ tripId, tripName, isOwner }: DeleteTripButton
                             Alert.alert('刪除失敗', error.message)
                         } else {
                             // Go back to trip list
-                            router.replace('/(app)/')
+                            router.replace('/')
                         }
                     }
                 }
