@@ -6,6 +6,7 @@ import { useSeniorMode } from '@/contexts/SeniorModeContext'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
 import { ScreenHeader } from '@/components/ui/ScreenHeader'
 import { GlassCard } from '@/components/ui/GlassCard'
+import { useUsage } from '@/hooks/useUsage'
 
 export default function ProfileScreen() {
     const { user, signOut, loading } = useAuth()
@@ -57,6 +58,9 @@ export default function ProfileScreen() {
                     <Text style={[styles.email, { fontSize: fontSize(14) }]}>
                         {user?.email}
                     </Text>
+
+                    {/* Usage Stats */}
+                    <UsageStats />
                 </GlassCard>
 
                 {/* Settings List */}
@@ -199,5 +203,80 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         color: '#EF4444',
+    },
+})
+
+function UsageStats() {
+    const { usage, loading } = useUsage()
+    const { fontSize } = useSeniorMode()
+
+    if (loading) return <ActivityIndicator size="small" color="#3B82F6" style={{ marginTop: 12 }} />
+    if (!usage) return null
+
+    const percent = Math.min(100, Math.max(0, (usage.ai_calls_count / usage.ai_quota_limit) * 100))
+
+    return (
+        <View style={usageStyles.container}>
+            <View style={usageStyles.header}>
+                <View style={usageStyles.labelRow}>
+                    <Ionicons name="sparkles" size={14} color="#8B5CF6" />
+                    <Text style={[usageStyles.label, { fontSize: fontSize(13) }]}>AI 助手額度</Text>
+                </View>
+                <Text style={[usageStyles.value, { fontSize: fontSize(13) }]}>
+                    {usage.ai_calls_count} / {usage.ai_quota_limit}
+                </Text>
+            </View>
+            <View style={usageStyles.track}>
+                <View style={[usageStyles.fill, { width: `${percent}%` }]} />
+            </View>
+            <Text style={[usageStyles.helper, { fontSize: fontSize(11) }]}>
+                {usage.plan_type === 'free' ? '免費方案 · 每月重置' : 'Pro 方案'}
+            </Text>
+        </View>
+    )
+}
+
+const usageStyles = StyleSheet.create({
+    container: {
+        width: '100%',
+        marginTop: 16,
+        paddingTop: 16,
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(0,0,0,0.05)',
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 8,
+    },
+    labelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+    },
+    label: {
+        fontWeight: '600',
+        color: '#4B5563',
+    },
+    value: {
+        fontWeight: '600',
+        color: '#1E3A8A',
+        fontVariant: ['tabular-nums'],
+    },
+    track: {
+        height: 6,
+        backgroundColor: '#F3F4F6',
+        borderRadius: 3,
+        overflow: 'hidden',
+        marginBottom: 6,
+    },
+    fill: {
+        height: '100%',
+        backgroundColor: '#8B5CF6',
+        borderRadius: 3,
+    },
+    helper: {
+        color: '#9CA3AF',
+        textAlign: 'right',
     },
 })

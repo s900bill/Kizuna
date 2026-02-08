@@ -1,0 +1,34 @@
+appId: com.kizuna.travelapp
+---
+- launchApp:
+    clearState: false # Use existing login session
+
+# Wait for Home Screen
+# Run Login Flow (if needed)
+- runFlow: subflows/login.yaml
+
+# Wait for Home Screen (Title) - Handle slow loading
+- extendedWaitUntil:
+    visible: "我的行程"
+    timeout: 10000 # Wait up to 10 seconds
+
+# Go to Trip (Tap the first available trip card)
+# Using regex to match any trip card ID
+- tapOn: 
+    id: "trip-card-.*"
+
+# Open AI Chat
+- tapOn: 
+    id: "ai-chat-fab"
+
+# Check Chat Interface
+- assertVisible: "AI 旅遊助手"
+
+# Send Message
+- tapOn: "輸入訊息..."
+- inputText: "Plan a trip to Fukuoka"
+- tapOn: 
+    id: "send-message-button"
+
+# Verify Response (Thinking or User bubble)
+- assertVisible: "Plan a trip to Fukuoka"

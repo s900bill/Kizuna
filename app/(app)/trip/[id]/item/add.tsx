@@ -28,6 +28,7 @@ export default function AddItineraryItemScreen() {
         prefillLocation?: string
         prefillLink?: string
         prefillNotes?: string
+        wishlistItemId?: string
     }>()
     const tripId = params.id
     const initialDayId = params.dayId
@@ -35,11 +36,11 @@ export default function AddItineraryItemScreen() {
     const insets = useSafeAreaInsets()
     const { createItem, loading } = useItineraryMutations()
     const { days } = useTrip(tripId)
-    const { markAsAdded } = useWishlist(tripId) // For updating wishlist item status
+    // removed markAsAdded as we don't need it anymore
 
     // Wishlist Selector State
     const [wishlistModalVisible, setWishlistModalVisible] = useState(false)
-    const [wishlistSourceId, setWishlistSourceId] = useState<string | null>(null)
+    const [wishlistSourceId, setWishlistSourceId] = useState<string | null>(params.wishlistItemId || null)
 
     // ... existing day selection state ...
 
@@ -57,6 +58,7 @@ export default function AddItineraryItemScreen() {
 
     // Refs for input navigation
     const locationRef = useRef<TextInput>(null)
+    const linkRef = useRef<TextInput>(null)
     const notesRef = useRef<TextInput>(null)
 
     // Map wishlist type to itinerary type
@@ -74,6 +76,7 @@ export default function AddItineraryItemScreen() {
         start_time: string
         end_time: string
         location_name: string
+        link: string
         notes: string
     }>({
         title: params.prefillTitle || '',
@@ -81,6 +84,7 @@ export default function AddItineraryItemScreen() {
         start_time: '',
         end_time: '',
         location_name: params.prefillLocation || '',
+        link: params.prefillLink || '',
         notes: params.prefillNotes || '',
     })
 
@@ -114,6 +118,7 @@ export default function AddItineraryItemScreen() {
             title: item.title,
             type: mapType(item.type),
             location_name: item.location_name || prev.location_name,
+            link: item.link || prev.link,
             notes: item.notes || prev.notes,
             // Keep time as is (auto-calculated)
         }))
@@ -147,14 +152,13 @@ export default function AddItineraryItemScreen() {
             start_time: form.start_time || undefined,
             end_time: form.end_time || undefined,
             location_name: form.location_name || undefined,
+            link: form.link || undefined,
             notes: form.notes || undefined,
+            wishlist_item_id: wishlistSourceId || undefined,
         })
 
         if (success) {
-            // If created from wishlist, mark as added
-            if (wishlistSourceId) {
-                await markAsAdded(wishlistSourceId)
-            }
+            // Linked via wishlist_item_id, no need to manually mark as added
             router.back()
         }
     }
@@ -299,6 +303,22 @@ export default function AddItineraryItemScreen() {
                             placeholderTextColor="#9CA3AF"
                             value={form.location_name}
                             onChangeText={text => setForm(prev => ({ ...prev, location_name: text }))}
+                            returnKeyType="next"
+                            onSubmitEditing={() => linkRef.current?.focus()}
+                            blurOnSubmit={false}
+                        />
+
+                        {/* Link */}
+                        <Text style={styles.label}>連結</Text>
+                        <TextInput
+                            ref={linkRef}
+                            style={styles.input}
+                            placeholder="貼上網址 (Google Maps, 餐廳預約...)"
+                            placeholderTextColor="#9CA3AF"
+                            value={form.link}
+                            onChangeText={text => setForm(prev => ({ ...prev, link: text }))}
+                            autoCapitalize="none"
+                            keyboardType="url"
                             returnKeyType="next"
                             onSubmitEditing={() => notesRef.current?.focus()}
                             blurOnSubmit={false}

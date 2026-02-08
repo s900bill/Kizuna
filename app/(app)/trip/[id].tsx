@@ -14,6 +14,9 @@ import { TripMap } from '@/components/TripMap'
 import { WishlistTab } from '@/components/WishlistTab'
 import { useLocationSharing } from '@/hooks/useLocationSharing'
 import { BackgroundGradient } from '@/components/ui/BackgroundGradient'
+import { useAIChat } from '@/hooks/useAIChat'
+import { AIChatButton } from '@/components/ai/AIChatButton'
+import { AIChatSheet } from '@/components/ai/AIChatSheet'
 
 type TabType = 'timeline' | 'expenses' | 'wishlist' | 'map'
 
@@ -28,6 +31,9 @@ export default function TripDetailScreen() {
 
     // Location sharing - persists across tab switches
     const locationSharing = useLocationSharing({ tripId: id })
+
+    // AI Chat
+    const chat = useAIChat(id)
 
     // Refetch expenses when screen gains focus (after adding expense)
     useFocusEffect(
@@ -163,6 +169,16 @@ export default function TripDetailScreen() {
             {activeTab === 'map' && (
                 <TripMap tripId={trip.id} locationSharing={locationSharing} />
             )}
+
+            {/* AI Chat Assistant */}
+            <AIChatButton onPress={chat.toggleChat} visible={!chat.visible} />
+            <AIChatSheet
+                visible={chat.visible}
+                onClose={chat.toggleChat}
+                messages={chat.messages}
+                onSend={chat.sendMessage}
+                loading={chat.loading}
+            />
         </BackgroundGradient>
     )
 }

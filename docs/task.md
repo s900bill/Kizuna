@@ -70,7 +70,6 @@
 - [x] 新增行程項目 表單
 - [x] 修改行程項目
 - [x] 刪除行程項目
-- [ ] 拖拉調整順序 (延後) <!-- id: 7 -->
 
 ### ✅ P2.2: 即時位置
 - [x] expo-location 前景定位
@@ -93,18 +92,17 @@
 
 ## Phase 3 (進階功能)
 
-- [ ] P3.1: 口袋名單
+- [x] P3.1: 口袋名單
   - [x] 基本 CRUD
   - [x] 貼連結自動辨識 (Google Places API) <!-- id: 20 -->
-  - [ ] 移除刪除線，改顯示「已在 Day X」 <!-- id: 21 -->
+  - [x] 顯示「已在 Day X」標記 <!-- id: 21 -->
+  - [x] 新增行程時可從口袋名單選擇 <!-- id: 12 -->
   - [ ] 允許重複添加到行程 <!-- id: 22 -->
   - [ ] Google 地圖清單同步 (需 OAuth)
   - [ ] 分享功能 (Deep Link)
-  - [x] 新增行程時可從口袋名單選擇 <!-- id: 12 -->
 - [ ] P3.2: 行程編輯優化
   - [ ] 新增行程預設時間接續上一筆結束時間 <!-- id: 23 -->
   - [ ] 新增「連結」輸入欄位 (自動帶入 Google 連結) <!-- id: 24 -->
-  - [ ] 拖拉調整順序 <!-- id: 7 -->
 - [ ] P3.3: 離線快取 (MMKV)
 - [x] P3.4: 日語會話 + TTS
 - [ ] P3.5: 資料擴充準備
@@ -141,14 +139,14 @@
 
 ## Phase 5 (架構優化)
 
-- [ ] P5.1: 日誌系統
-  - [ ] 建立 `lib/logger.ts` 統一日誌介面 <!-- id: 40 -->
-  - [ ] 區分 Development / Production 層級 <!-- id: 41 -->
+- [x] P5.1: 日誌系統
+  - [x] 建立 `lib/logger.ts` 統一日誌介面 <!-- id: 40 -->
+  - [x] 區分 Development / Production 層級 <!-- id: 41 -->
   - [ ] 整合錯誤追蹤服務 (Sentry / LogRocket) <!-- id: 42 -->
-- [ ] P5.2: API Service 層
-  - [ ] 建立 `lib/services/` 目錄結構 <!-- id: 43 -->
-  - [ ] 遷移 Google Places API 到 Service <!-- id: 44 -->
-  - [ ] 統一錯誤處理與回傳格式 <!-- id: 45 -->
+- [x] P5.2: API Service 層
+  - [x] 建立 `services/` 目錄結構 <!-- id: 43 -->
+  - [x] Google Places API Service <!-- id: 44 -->
+  - [x] 統一錯誤處理與回傳格式 <!-- id: 45 -->
 - [ ] P5.3: 安全性強化
   - [ ] SecureStore 取代 AsyncStorage 存 Token <!-- id: 46 -->
   - [ ] 檢查現有 RLS 政策完整性 <!-- id: 47 -->
@@ -157,15 +155,23 @@
 
 ## Phase 6 (AI 與 Freemium)
 
-- [ ] P6.1: Freemium 計次系統
-  - [ ] 設計 `user_usage` 資料表 <!-- id: 27 -->
-  - [ ] API 呼叫計次邏輯 <!-- id: 28 -->
-  - [ ] 免費/付費額度限制 <!-- id: 29 -->
-- [ ] P6.2: AI 對話助手 (Google Gemini)
-  - [ ] 聊天 UI/UX (FAB + Bottom Sheet) <!-- id: 30 -->
-  - [ ] Edge Function 整合 Gemini API <!-- id: 31 -->
-  - [ ] AI 可存取行程與願望清單 <!-- id: 32 -->
-  - [ ] 行程規劃建議功能 <!-- id: 33 -->
+- [x] P6.1: Freemium 計次系統
+  - [x] 設計 `user_usage` 資料表 <!-- id: 27 -->
+  - [x] API 呼叫計次邏輯 (RPC: check_quota, increment_usage) <!-- id: 28 -->
+  - [x] 免費/付費額度限制 <!-- id: 29 -->
+- [/] P6.2: AI 對話助手 (Google Gemini)
+  - [x] 聊天 UI/UX (FAB + Bottom Sheet) <!-- id: 30 -->
+  - [x] Edge Function 整合 Gemini API <!-- id: 31 -->
+  - [x] AI 可存取行程與願望清單 (Context傳遞) <!-- id: 32 -->
+  - [ ] 行程規劃建議功能 (需 P6.4 Function Calling) <!-- id: 33 -->
+- [ ] P6.3: 自動化測試 (Maestro)
+  - [x] TDD 流程建置 <!-- id: 60 -->
+  - [ ] AI Chat 測試流程 <!-- id: 61 -->
+- [ ] P6.4: AI 動作執行系統 (Function Calling)
+  - [ ] 定義 AI Tools (add_item, search, generate_plan) <!-- id: 70 -->
+  - [ ] 升級 Edge Function 支援 Function Calling <!-- id: 71 -->
+  - [ ] 權限驗證與資料驗證 <!-- id: 72 -->
+  - [ ] 前端 UI 同步更新機制 <!-- id: 73 -->
 
 ---
 
@@ -176,16 +182,23 @@
 - P2.1-P2.4 Complete
 - P3.1 口袋名單基本 CRUD + Google 連結解析
 - P3.4 日語會話 + TTS
-- P4.1 Complete
+- P4.1 Complete (Profile, 密碼變更)
+- P4.2 部分完成 (密碼確認, Email檢查)
+- P4.3 Complete (刪除行程, 邀請碼優化)
+- **P5.1** Logger 系統建置
+- **P5.2** API Service 層架構
+- **P6.1** Freemium 計次系統
+- **P6.2** AI Chat 基礎功能 (對話 UI + Gemini 整合)
+- **P6.3** TDD 測試流程建置
 
 **進行中**:
-- **P3.1**: 口袋名單 UI 優化 (移除刪除線、顯示 Day X)
-- **P3.2**: 行程編輯優化 (預設時間、連結欄位)
+- **P6.2**: AI 對話進階功能 (需 P6.4 支援)
+- **P6.4**: AI 動作執行系統規劃中
 
 **下一步**:
-- **P3.5**: 資料庫欄位擴充準備
-- **P5.1**: Freemium 計次系統設計
-- **P5.2**: AI 對話助手 (Google Gemini)
+- **P6.4**: 實作 AI Function Calling (新增行程、搜尋店家)
+- **P3.1**: 口袋名單 UI 優化 (顯示 Day X、重複添加)
+- **P3.2**: 行程編輯優化 (預設時間、連結欄位)
 
 ---
 

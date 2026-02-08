@@ -1,0 +1,17 @@
+appId: com.kizuna.travelapp
+---
+# Login Subflow
+# Checks if we are on the login screen, and if so, logs in.
+
+- runFlow:
+    when:
+      visible: "歡迎回來" # Text unique to Login Screen
+    commands:
+      - tapOn: "test@gmail.com"
+      - inputText: "test@gmail.com" # Replace with valid test user
+      - tapOn: "test123"
+      - inputText: "test123"      # Replace with valid test password
+      - tapOn: "登入"
+      - extendedWaitUntil:
+          visible: "我的行程"
+          timeout: 10000

@@ -26,8 +26,17 @@ export interface ItineraryItem {
     title: string
     subtitle?: string
     type: 'transport' | 'food' | 'spot' | 'shopping' | 'flight' | 'stay'
+    wishlist_item_id?: string
     location_name?: string
     cost_estimate?: number
     link?: string
     notes?: string
+    // P3.5 New Fields
+    google_place_id?: string
+    lat?: number
+    lng?: number
+    phone?: string
+    opening_hours?: string
+    rating?: number
+    photo_url?: string
 }

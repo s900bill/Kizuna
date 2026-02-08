@@ -1,0 +1,12 @@
+appId: com.kizuna.travelapp
+---
+# Smoke Test - Simplest possible test
+# Just launches app and checks home screen is visible
+
+- launchApp:
+    clearState: false
+
+# Wait for home screen title
+- extendedWaitUntil:
+    visible: "我的行程"
+    timeout: 15000

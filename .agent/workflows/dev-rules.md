@@ -10,9 +10,26 @@ description: Kizuna 開發規範 - 每次開始工作前必讀
 
 ## 1. 開發流程規範
 
-### 1.1 先規劃，後編碼
+### 1.1 測試驅動開發 (TDD) - 預設流程
 ```
-需求釐清 → 流程設計 → 實作 → 測試 → 回報
+寫測試 → 確認失敗 → 實作功能 → 確認通過 → 重構
+```
+
+**強制執行**:
+- ✅ 所有新功能必須先寫 Maestro 測試 (`.maestro/flow-*.yaml`)
+- ✅ 使用 `./scripts/test-with-log.ps1 [flow-name]` 執行測試
+- ✅ 測試失敗後再開始寫功能
+- ✅ 功能完成後確認測試通過
+- ❌ 不允許「先寫功能再補測試」
+
+**例外情況** (可跳過 TDD):
+- 純 UI 樣式調整
+- 文案修改
+- Bug 修復 (但建議寫 regression test)
+
+### 1.2 先規劃，後編碼
+```
+需求釐清 → 流程設計 → 寫測試 → 實作 → 測試 → 回報
 ```
 
 **不要**:
@@ -246,6 +263,7 @@ python3 ~/.gemini/antigravity/skills/ui-ux-pro-max/scripts/search.py "travel app
 - [ ] 確認 PRD/spec.md 需求
 - [ ] 檢查資料庫 schema
 - [ ] 規劃使用者流程
+- [ ] **[AI] 確認此功能是否需要 AI 支援 (參考 `docs/ai-action-spec.md`)**
 
 ### 編碼時
 - [ ] 使用 TypeScript，不要 any

@@ -15,9 +15,27 @@ interface WishlistSelectorProps {
 export function WishlistSelector({ tripId, visible, onClose, onSelect }: WishlistSelectorProps) {
     const { items, loading, error } = useWishlist(tripId)
 
-    // Filter out items already added to itinerary? 
-    // Maybe keep them but show a checkmark or disable them. 
-    // For now, let's show all but mark added ones visually.
+    const getAddedInfo = (item: WishlistItem) => {
+        // Check new relationship first
+        if (item.itinerary_items && item.itinerary_items.length > 0) {
+            const firstLink = item.itinerary_items[0]
+            // Access trip_days safely (could be array or object depending on Supabase response)
+            const tripDaysData = firstLink.trip_days as any
+            const dayIndex = Array.isArray(tripDaysData)
+                ? tripDaysData[0]?.day_index
+                : tripDaysData?.day_index
+
+            return {
+                isAdded: true,
+                label: dayIndex ? `Day ${dayIndex}` : '已加入'
+            }
+        }
+        // Fallback to legacy boolean
+        if (item.added_to_itinerary) {
+            return { isAdded: true, label: '已加入' }
+        }
+        return { isAdded: false, label: '' }
+    }
 
     return (
         <Modal
@@ -52,52 +70,55 @@ export function WishlistSelector({ tripId, visible, onClose, onSelect }: Wishlis
 
                         {!loading && !error && items.length > 0 && (
                             <ScrollView contentContainerStyle={styles.listContent}>
-                                {items.map((item) => (
-                                    <TouchableOpacity
-                                        key={item.id}
-                                        onPress={() => onSelect(item)}
-                                        style={[
-                                            styles.itemButton,
-                                            item.added_to_itinerary && styles.itemAdded
-                                        ]}
-                                    >
-                                        <View style={styles.itemIcon}>
-                                            <Ionicons
-                                                name={getTypeIcon(item.type)}
-                                                size={20}
-                                                color={item.added_to_itinerary ? '#9CA3AF' : '#3B82F6'}
-                                            />
-                                        </View>
-                                        <View style={styles.itemInfo}>
-                                            <Text
-                                                style={[
-                                                    styles.itemTitle,
-                                                    item.added_to_itinerary && styles.textAdded
-                                                ]}
-                                                numberOfLines={1}
-                                            >
-                                                {item.title}
-                                            </Text>
-                                            {item.location_name && (
+                                {items.map((item) => {
+                                    const addedInfo = getAddedInfo(item)
+                                    return (
+                                        <TouchableOpacity
+                                            key={item.id}
+                                            onPress={() => onSelect(item)}
+                                            style={[
+                                                styles.itemButton,
+                                                addedInfo.isAdded && styles.itemAdded
+                                            ]}
+                                        >
+                                            <View style={styles.itemIcon}>
+                                                <Ionicons
+                                                    name={getTypeIcon(item.type)}
+                                                    size={20}
+                                                    color={addedInfo.isAdded ? '#9CA3AF' : '#3B82F6'}
+                                                />
+                                            </View>
+                                            <View style={styles.itemInfo}>
                                                 <Text
                                                     style={[
-                                                        styles.itemSubtitle,
-                                                        item.added_to_itinerary && styles.textAdded
+                                                        styles.itemTitle,
+                                                        // addedInfo.isAdded && styles.textAdded // No strikethrough
                                                     ]}
                                                     numberOfLines={1}
                                                 >
-                                                    {item.location_name}
+                                                    {item.title}
                                                 </Text>
-                                            )}
-                                        </View>
-                                        {item.added_to_itinerary && (
-                                            <View style={styles.addedBadge}>
-                                                <Text style={styles.addedText}>已加入</Text>
+                                                {item.location_name && (
+                                                    <Text
+                                                        style={[
+                                                            styles.itemSubtitle,
+                                                            // addedInfo.isAdded && styles.textAdded
+                                                        ]}
+                                                        numberOfLines={1}
+                                                    >
+                                                        {item.location_name}
+                                                    </Text>
+                                                )}
                                             </View>
-                                        )}
-                                        <Ionicons name="chevron-forward" size={20} color="#D1D5DB" />
-                                    </TouchableOpacity>
-                                ))}
+                                            {addedInfo.isAdded && (
+                                                <View style={styles.addedBadge}>
+                                                    <Text style={styles.addedText}>{addedInfo.label}</Text>
+                                                </View>
+                                            )}
+                                            <Ionicons name="chevron-forward" size={20} color="#D1D5DB" />
+                                        </TouchableOpacity>
+                                    )
+                                })}
                             </ScrollView>
                         )}
                     </View>

@@ -1,5 +1,6 @@
 // Parse Google Maps and other location links to extract place info
 import { Alert } from 'react-native'
+import { googlePlaces } from '@/services/googlePlaces'
 
 export interface ParsedPlaceInfo {
     title?: string
@@ -92,81 +93,45 @@ export async function parseGoogleMapsLink(url: string, apiKey?: string): Promise
     // But direct extraction is unreliable without Places API
 
     // 3. Use Google Places API (Text Search) if Key is available
-    if (apiKey) {
+    // 3. Use Google Places API (Text Search) via Service
+    try {
+        // Extract 'q' parameter if available, otherwise use the full URL
+        let queryForApi = currentUrl
         try {
-
-
-            // Extract 'q' parameter if available, otherwise use the full URL
-            let queryForApi = currentUrl
-            try {
-                const urlObj = new URL(currentUrl)
-                const qParam = urlObj.searchParams.get('q')
-                if (qParam) {
-                    queryForApi = qParam
-
-                }
-            } catch (e) {
-                // If URL parsing fails, stick to original string
-            }
-
-
-            // Just use textSearch with the URL as query
-            const searchEndpoint = 'https://places.googleapis.com/v1/places:searchText'
-            const response = await fetch(searchEndpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Goog-Api-Key': apiKey,
-                    'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.location,places.primaryType'
-                },
-                body: JSON.stringify({
-                    textQuery: queryForApi
-                })
-            })
-
-
-
-            if (!response.ok) {
-                const errorText = await response.text()
-                console.error('Google Places API Error Response:', errorText)
-                throw new Error(`API request failed with status ${response.status}: ${errorText}`)
-            }
-
-            const data = await response.json()
-
-
-            if (data.places && data.places.length > 0) {
-                const place = data.places[0]
-                result.title = place.displayName?.text
-                result.address = place.formattedAddress
-                if (place.location) {
-                    result.location = {
-                        lat: place.location.latitude,
-                        lng: place.location.longitude
-                    }
-                }
-
-                // Map Google types to our types
-                const pType = place.primaryType || ''
-                if (pType.includes('restaurant') || pType.includes('food') || pType.includes('cafe')) {
-                    result.type = 'food'
-                } else if (pType.includes('store') || pType.includes('shopping')) {
-                    result.type = 'shopping'
-                } else if (pType.includes('lodging') || pType.includes('hotel')) {
-                    result.type = 'stay'
-                } else {
-                    result.type = 'spot'
-                }
-
-                return result
-            } else {
-                console.warn('Google Places API returned no places')
+            const urlObj = new URL(currentUrl)
+            const qParam = urlObj.searchParams.get('q')
+            if (qParam) {
+                queryForApi = qParam
             }
         } catch (e) {
-            console.error('Google Places API Error:', e)
+            // If URL parsing fails, stick to original string
         }
-    } else {
-        console.warn('Google Maps API Key not provided. Falling back to basic regex.')
+
+        const places = await googlePlaces.textSearch(queryForApi)
+
+        if (places && places.length > 0) {
+            const place = places[0]
+            result.title = place.name
+            result.address = place.formattedAddress
+            result.location = place.location
+            result.placeId = place.id
+
+            // Map Google types to our types
+            const pType = place.primaryType || ''
+            if (pType.includes('restaurant') || pType.includes('food') || pType.includes('cafe')) {
+                result.type = 'food'
+            } else if (pType.includes('store') || pType.includes('shopping')) {
+                result.type = 'shopping'
+            } else if (pType.includes('lodging') || pType.includes('hotel')) {
+                result.type = 'stay'
+            } else {
+                result.type = 'spot'
+            }
+
+            return result
+        }
+    } catch (e) {
+        console.error('Google Places Service Error:', e)
     }
 
     // 4. Fallback: Basic Regex extraction (Legacy)

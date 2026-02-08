@@ -1,5 +1,5 @@
 
-import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Linking } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { ItineraryItem } from '@/types/trip'
@@ -136,6 +136,15 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
                                         <Ionicons name="location-sharp" size={12} color="#6B7280" />
                                         <Text style={styles.locationText} numberOfLines={1}>{item.location_name}</Text>
                                     </View>
+                                )}
+                                {item.link && (
+                                    <TouchableOpacity
+                                        style={styles.linkRow}
+                                        onPress={() => Linking.openURL(item.link || '')}
+                                    >
+                                        <Ionicons name="link-outline" size={12} color="#3B82F6" />
+                                        <Text style={styles.linkText} numberOfLines={1}>開啟連結</Text>
+                                    </TouchableOpacity>
                                 )}
                             </GlassCard>
                         </TouchableOpacity>
@@ -312,5 +321,21 @@ const styles = StyleSheet.create({
         color: '#4B5563',
         fontWeight: '500',
         maxWidth: '90%',
+    },
+    linkRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: 'rgba(59, 130, 246, 0.1)', // Light Blue
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+        alignSelf: 'flex-start',
+        marginTop: 6,
+    },
+    linkText: {
+        fontSize: 13,
+        color: '#3B82F6',
+        fontWeight: '500',
     },
 })

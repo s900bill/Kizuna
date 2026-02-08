@@ -34,6 +34,7 @@ export function TripCard({ id, name, startDate, endDate, onPress }: TripCardProp
 
     return (
         <TouchableOpacity
+            testID={`trip-card-${id}`}
             onPress={handlePress}
             activeOpacity={0.7}
             style={styles.container}

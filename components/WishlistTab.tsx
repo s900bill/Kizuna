@@ -14,6 +14,28 @@ export function WishlistTab({ tripId }: WishlistTabProps) {
     const { items, loading, error, refetch, deleteItem, markAsAdded } = useWishlist(tripId)
     const router = useRouter()
 
+    const getAddedInfo = (item: WishlistItem) => {
+        // Check new relationship first
+        if (item.itinerary_items && item.itinerary_items.length > 0) {
+            const firstLink = item.itinerary_items[0]
+            // Access trip_days safely (could be array or object depending on Supabase response)
+            const tripDaysData = firstLink.trip_days as any
+            const dayIndex = Array.isArray(tripDaysData)
+                ? tripDaysData[0]?.day_index
+                : tripDaysData?.day_index
+
+            return {
+                isAdded: true,
+                label: dayIndex ? `Day ${dayIndex}` : '已加入'
+            }
+        }
+        // Fallback to legacy boolean
+        if (item.added_to_itinerary) {
+            return { isAdded: true, label: '已加入' }
+        }
+        return { isAdded: false, label: '' }
+    }
+
     // Refetch when the screen gains focus (after adding new item)
     useFocusEffect(
         useCallback(() => {
@@ -60,6 +82,7 @@ export function WishlistTab({ tripId }: WishlistTabProps) {
                                 prefillLocation: item.location_name || '',
                                 prefillLink: item.link || '',
                                 prefillNotes: item.notes || '',
+                                wishlistItemId: item.id,
                             }
                         } as any)
                     }
@@ -127,43 +150,44 @@ export function WishlistTab({ tripId }: WishlistTabProps) {
                 data={items}
                 keyExtractor={(item) => item.id}
                 contentContainerStyle={styles.listContent}
-                renderItem={({ item }) => (
-                    <GlassCard style={[
-                        styles.card,
-                        item.added_to_itinerary && styles.cardAdded
-                    ]}>
-                        <View style={styles.cardHeader}>
-                            <View style={[styles.typeIcon, { backgroundColor: getTypeColor(item.type) }]}>
-                                <Ionicons name={getTypeIcon(item.type)} size={16} color="#fff" />
-                            </View>
-                            <View style={styles.cardInfo}>
-                                <Text style={[
-                                    styles.title,
-                                    item.added_to_itinerary && styles.titleAdded
-                                ]}>
-                                    {item.title}
-                                </Text>
-                                {item.location_name && (
-                                    <View style={styles.locationRow}>
-                                        <Ionicons name="location-sharp" size={12} color="#6B7280" />
-                                        <Text style={styles.locationText}>{item.location_name}</Text>
+                renderItem={({ item }) => {
+                    const addedInfo = getAddedInfo(item)
+                    return (
+                        <GlassCard style={[
+                            styles.card,
+                            addedInfo.isAdded && styles.cardAdded
+                        ]}>
+                            <View style={styles.cardHeader}>
+                                <View style={[styles.typeIcon, { backgroundColor: getTypeColor(item.type) }]}>
+                                    <Ionicons name={getTypeIcon(item.type)} size={16} color="#fff" />
+                                </View>
+                                <View style={styles.cardInfo}>
+                                    <Text style={[
+                                        styles.title,
+                                        // addedInfo.isAdded && styles.titleAdded // Removed strikethrough as per requirement
+                                    ]}>
+                                        {item.title}
+                                    </Text>
+                                    {item.location_name && (
+                                        <View style={styles.locationRow}>
+                                            <Ionicons name="location-sharp" size={12} color="#6B7280" />
+                                            <Text style={styles.locationText}>{item.location_name}</Text>
+                                        </View>
+                                    )}
+                                </View>
+                                {addedInfo.isAdded && (
+                                    <View style={styles.addedBadge}>
+                                        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                                        <Text style={styles.addedText}>{addedInfo.label}</Text>
                                     </View>
                                 )}
                             </View>
-                            {item.added_to_itinerary && (
-                                <View style={styles.addedBadge}>
-                                    <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-                                    <Text style={styles.addedText}>已加入</Text>
-                                </View>
+
+                            {item.notes && (
+                                <Text style={styles.notes} numberOfLines={2}>{item.notes}</Text>
                             )}
-                        </View>
 
-                        {item.notes && (
-                            <Text style={styles.notes} numberOfLines={2}>{item.notes}</Text>
-                        )}
-
-                        <View style={styles.cardActions}>
-                            {!item.added_to_itinerary && (
+                            <View style={styles.cardActions}>
                                 <TouchableOpacity
                                     style={styles.actionButton}
                                     onPress={() => handleAddToItinerary(item)}
@@ -171,16 +195,16 @@ export function WishlistTab({ tripId }: WishlistTabProps) {
                                     <Ionicons name="add-circle-outline" size={18} color="#3B82F6" />
                                     <Text style={styles.actionButtonText}>加入行程</Text>
                                 </TouchableOpacity>
-                            )}
-                            <TouchableOpacity
-                                style={[styles.actionButton, styles.deleteButton]}
-                                onPress={() => handleDelete(item)}
-                            >
-                                <Ionicons name="trash-outline" size={18} color="#EF4444" />
-                            </TouchableOpacity>
-                        </View>
-                    </GlassCard>
-                )}
+                                <TouchableOpacity
+                                    style={[styles.actionButton, styles.deleteButton]}
+                                    onPress={() => handleDelete(item)}
+                                >
+                                    <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                                </TouchableOpacity>
+                            </View>
+                        </GlassCard>
+                    )
+                }}
             />
 
             {/* FAB */}

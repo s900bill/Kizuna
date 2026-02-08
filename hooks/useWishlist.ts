@@ -18,7 +18,7 @@ export function useWishlist(tripId: string) {
 
             const { data, error: fetchError } = await supabase
                 .from('wishlist_items')
-                .select('*')
+                .select('*, itinerary_items!wishlist_item_id(day_id, trip_days(day_index))')
                 .eq('trip_id', tripId)
                 .order('created_at', { ascending: false })
 
@@ -32,27 +32,48 @@ export function useWishlist(tripId: string) {
         }
     }, [tripId])
 
-    const addItem = useCallback(async (item: Omit<WishlistItem, 'id' | 'trip_id' | 'user_id' | 'added_to_itinerary' | 'created_at'>) => {
-        if (!user?.id || !tripId) return { error: new Error('未登入') }
+    const createItem = useCallback(async (item: Omit<WishlistItem, 'id' | 'created_at' | 'added_to_itinerary' | 'itinerary_items'>) => {
+        if (!user?.id || !tripId) {
+            setError('未登入或未提供行程ID')
+            return false
+        }
 
         try {
-            const { data, error } = await supabase
+            setLoading(true)
+            setError(null)
+
+            const { data, error: insertError } = await supabase
                 .from('wishlist_items')
-                .insert({
-                    ...item,
-                    trip_id: tripId,
-                    user_id: user.id,
-                })
+                .insert([{
+                    trip_id: item.trip_id,
+                    user_id: item.user_id,
+                    title: item.title,
+                    type: item.type,
+                    location_name: item.location_name,
+                    link: item.link,
+                    notes: item.notes,
+                    // New fields
+                    google_place_id: item.google_place_id,
+                    lat: item.lat,
+                    lng: item.lng,
+                    phone: item.phone,
+                    opening_hours: item.opening_hours,
+                    rating: item.rating,
+                    photo_url: item.photo_url
+                }])
                 .select()
                 .single()
 
-            if (error) throw error
+            if (insertError) throw insertError
 
             setItems(prev => [data, ...prev])
-            return { data, error: null }
+            return true
         } catch (err) {
-            console.error('Error adding wishlist item:', err)
-            return { data: null, error: err }
+            console.error('Error creating wishlist item:', err)
+            setError(err instanceof Error ? err.message : '新增失敗')
+            return false
+        } finally {
+            setLoading(false)
         }
     }, [tripId, user?.id])
 
@@ -101,7 +122,7 @@ export function useWishlist(tripId: string) {
         loading,
         error,
         refetch: loadItems,
-        addItem,
+        createItem,
         deleteItem,
         markAsAdded,
     }

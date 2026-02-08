@@ -1,22 +1,44 @@
-
 import { useCallback, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { ItineraryItem } from '@/types/trip'
 import { Alert } from 'react-native'
 import { tripEvents } from '@/utils/tripEvents'
 
+type CreateItemParams = Omit<ItineraryItem, 'id' | 'created_at' | 'updated_at'> & {
+    wishlist_item_id?: string
+}
+
 export function useItineraryMutations() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
-    const createItem = useCallback(async (item: Omit<ItineraryItem, 'id' | 'created_at' | 'updated_at'>) => {
+    const createItem = useCallback(async (item: CreateItemParams) => {
         try {
             setLoading(true)
             setError(null)
 
             const { data, error: insertError } = await supabase
                 .from('itinerary_items')
-                .insert([item])
+                .insert([{
+                    trip_id: item.trip_id,
+                    day_id: item.day_id,
+                    title: item.title,
+                    type: item.type,
+                    start_time: item.start_time,
+                    end_time: item.end_time,
+                    location_name: item.location_name,
+                    link: item.link,
+                    notes: item.notes,
+                    wishlist_item_id: item.wishlist_item_id,
+                    // New fields
+                    google_place_id: item.google_place_id,
+                    lat: item.lat,
+                    lng: item.lng,
+                    phone: item.phone,
+                    opening_hours: item.opening_hours,
+                    rating: item.rating,
+                    photo_url: item.photo_url,
+                }])
                 .select()
                 .single()
 
