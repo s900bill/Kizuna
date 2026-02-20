@@ -1,0 +1,40 @@
+appId: com.kizuna.app
+---
+- runFlow: subflows/login.yaml
+
+# 1. Enter the first trip in the list
+- tapOn:
+    id: "trip-card-.*" # Regex to match any trip card
+    index: 0
+
+- extendedWaitUntil:
+    visible: "行程詳情標題" # Placeholder, need to verify strict testID
+    timeout: 10000
+
+# 2. Open Add Item Menu
+- tapOn:
+    id: "add-item-button"
+
+# 3. Select 'Transport' type
+# Assuming we have a type selector or distinct buttons
+- tapOn: "交通"
+
+# 4. Fill in Transport Details
+# Mode Selector
+- tapOn:
+    id: "transport-mode-selector"
+- tapOn: "步行"
+
+# Duration Input
+- tapOn:
+    id: "duration-input"
+- inputText: "15"
+
+# Save
+- tapOn: "儲存"
+
+# 5. Verify on Timeline
+- extendedWaitUntil:
+    visible: "步行"
+    timeout: 5000
+- assertVisible: "15分"

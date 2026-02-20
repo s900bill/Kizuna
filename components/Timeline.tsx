@@ -1,4 +1,5 @@
 
+import * as React from 'react'
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Linking } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
@@ -92,6 +93,16 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
         }
     }
 
+    const getTransportIcon = (mode?: string) => {
+        switch (mode) {
+            case 'walking': return 'walk-outline'
+            case 'driving': return 'car-outline'
+            case 'transit': return 'train-outline'
+            case 'bicycle': return 'bicycle-outline'
+            default: return 'navigate-outline'
+        }
+    }
+
     return (
         <View style={styles.container}>
             <FlatList
@@ -102,16 +113,26 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
                     <View style={styles.itemContainer}>
                         {/* Time Column */}
                         <View style={styles.timeColumn}>
-                            <Text style={styles.timeText}>{formatTime(item.start_time)}</Text>
-                            {item.end_time && (
-                                <Text style={styles.endTimeText}>{formatTime(item.end_time)}</Text>
+                            {item.type === 'transport' && item.duration_minutes ? (
+                                <Text style={styles.durationText}>{item.duration_minutes}分</Text>
+                            ) : (
+                                <>
+                                    <Text style={styles.timeText}>{formatTime(item.start_time)}</Text>
+                                    {item.end_time && (
+                                        <Text style={styles.endTimeText}>{formatTime(item.end_time)}</Text>
+                                    )}
+                                </>
                             )}
                         </View>
 
                         {/* Timeline Line & Dot */}
                         <View style={styles.lineFilter}>
                             <View style={[styles.dot, { backgroundColor: getTypeColor(item.type) }]}>
-                                <Ionicons name={getTypeIcon(item.type)} size={12} color="#fff" />
+                                <Ionicons
+                                    name={item.type === 'transport' ? getTransportIcon(item.transport_mode) : getTypeIcon(item.type)}
+                                    size={12}
+                                    color="#fff"
+                                />
                             </View>
                             {index !== items.length - 1 && <View style={styles.line} />}
                         </View>
@@ -258,6 +279,13 @@ const styles = StyleSheet.create({
         color: '#9CA3AF', // Gray-400
         marginTop: 2,
         fontVariant: ['tabular-nums'],
+    },
+    durationText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#6B7280',
+        fontVariant: ['tabular-nums'],
+        marginTop: 4,
     },
     lineFilter: {
         alignItems: 'center',

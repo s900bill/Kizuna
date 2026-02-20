@@ -9,11 +9,22 @@ export interface ChatMessage {
 export interface ChatContext {
     tripId: string
     tripName: string
-    days: any[]
+    startDate?: string
+    endDate?: string
+    days: {
+        id: string
+        dayNumber: number
+        date: string
+    }[]
+}
+
+export interface AIResponse {
+    content: string
+    actionExecuted: boolean
 }
 
 class AIService {
-    async sendMessage(messages: ChatMessage[], context?: ChatContext) {
+    async sendMessage(messages: ChatMessage[], context?: ChatContext): Promise<AIResponse> {
         try {
             logger.debug('Sending AI Message', { messageCount: messages.length, context })
 
@@ -25,15 +36,30 @@ class AIService {
             })
 
             if (error) {
-                // If function not found, fall back to mock for demo/dev if not deployed
+                // If function not found, fall back to mock
                 if (error.message.includes('Function not found')) {
                     logger.warn('AI Function not found, using mock response')
-                    return this.getMockResponse(messages[messages.length - 1].content)
+                    return {
+                        content: this.getMockResponse(messages[messages.length - 1].content),
+                        actionExecuted: false,
+                    }
                 }
-                throw error
+                // Try to extract actual error body from FunctionsHttpError
+                let errorMsg = error.message
+                try {
+                    if (error.context && typeof error.context.json === 'function') {
+                        const body = await error.context.json()
+                        errorMsg = body?.error || JSON.stringify(body)
+                    }
+                } catch { /* ignore parse errors */ }
+                logger.error('AI Edge Function Error:', errorMsg)
+                throw new Error(errorMsg)
             }
 
-            return data.content as string
+            return {
+                content: data.content as string,
+                actionExecuted: data.actionExecuted === true,
+            }
         } catch (error) {
             logger.error('AI Service Error', error)
             throw error

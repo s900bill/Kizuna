@@ -1,5 +1,5 @@
-import React from 'react'
-import { StyleSheet, ViewProps } from 'react-native'
+import * as React from 'react'
+import { View, StyleSheet, ViewProps, Platform } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 
 interface GlassCardProps extends ViewProps {
@@ -7,34 +7,43 @@ interface GlassCardProps extends ViewProps {
 }
 
 export function GlassCard({ children, style, variant = 'light', ...props }: GlassCardProps) {
-    // Increased transparency for "Ethereal" feel
-    // Light: 60% -> 30% fade (was 75% -> 45%)
-    const opacityTop = variant === 'heavy' ? 0.8 : 0.6
-    const opacityBot = variant === 'heavy' ? 0.6 : 0.25
+    const opacityTop = variant === 'heavy' ? 0.9 : 0.75
+    const opacityBot = variant === 'heavy' ? 0.7 : 0.45
 
     return (
-        <LinearGradient
-            colors={[`rgba(255, 255, 255, ${opacityTop})`, `rgba(255, 255, 255, ${opacityBot})`]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.card, style]}
-            {...props}
-        >
-            {children}
-        </LinearGradient>
+        <View style={styles.outerContainer}>
+            <LinearGradient
+                colors={[`rgba(255, 255, 255, ${opacityTop})`, `rgba(255, 255, 255, ${opacityBot})`]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.innerContainer, style]}
+                {...props}
+            >
+                {children}
+            </LinearGradient>
+        </View>
     )
 }
 
 const styles = StyleSheet.create({
-    card: {
+    outerContainer: {
         borderRadius: 20,
-        borderWidth: 1.5, // Slightly thicker
-        borderColor: 'rgba(255, 255, 255, 0.65)', // More visible frost border
-        shadowColor: '#4C1D95', // Deep Violet shadow for better depth on colorful bg
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.15, // Slightly stronger
-        shadowRadius: 20,
-        elevation: 4,
+        // iOS: subtle coloured shadow
+        shadowColor: '#4C1D95',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.12,
+        shadowRadius: 12,
+        // Android: elevation requires a non-transparent background
+        elevation: 3,
+        backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    },
+    innerContainer: {
+        borderRadius: 20,
+        borderWidth: 1.5,
+        borderColor: Platform.OS === 'android'
+            ? 'rgba(200, 200, 220, 0.6)'
+            : 'rgba(255, 255, 255, 0.65)',
         overflow: 'hidden',
     },
 })
+

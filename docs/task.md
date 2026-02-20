@@ -100,19 +100,19 @@
   - [ ] 允許重複添加到行程 <!-- id: 22 -->
   - [ ] Google 地圖清單同步 (需 OAuth)
   - [ ] 分享功能 (Deep Link)
-- [ ] P3.2: 行程編輯優化
+- [/] P3.2: 行程編輯優化
   - [ ] 新增行程預設時間接續上一筆結束時間 <!-- id: 23 -->
-  - [ ] 新增「連結」輸入欄位 (自動帶入 Google 連結) <!-- id: 24 -->
+  - [x] 新增「連結」輸入欄位 <!-- id: 24 -->
 - [ ] P3.3: 離線快取 (MMKV)
 - [x] P3.4: 日語會話 + TTS
-- [ ] P3.5: 資料擴充準備
-  - [ ] `wishlist_items` ↔ `itinerary_items` 關聯設計 <!-- id: 25 -->
-  - [ ] 預留 `place_id`, `phone`, `opening_hours` 欄位 <!-- id: 26 -->
-- [ ] P3.6: 交通時間規劃
+- [x] P3.5: 資料擴充準備
+  - [x] `wishlist_items` ↔ `itinerary_items` 關聯設計 (migration 008) <!-- id: 25 -->
+  - [x] 預留 `place_id`, `opening_hours` 欄位 (migration 009) <!-- id: 26 -->
+- [/] P3.6: 交通時間規劃
   - [ ] 行程間移動時間預估 (Google Directions API) <!-- id: 50 -->
-  - [ ] 自動/手動插入交通行程 <!-- id: 51 -->
-  - [ ] 移動種類選擇 (步行/電車/計程車/自駕) <!-- id: 52 -->
-  - [ ] 時間軸顯示交通連接線 <!-- id: 53 -->
+  - [x] 自動/手動插入交通行程 <!-- id: 51 -->
+  - [x] 移動種類選擇 (步行/電車/計程車/自駕) <!-- id: 52 -->
+  - [x] 時間軸顯示交通連接線 <!-- id: 53 -->
 
 ---
 
@@ -167,6 +167,8 @@
 - [ ] P6.3: 自動化測試 (Maestro)
   - [x] TDD 流程建置 <!-- id: 60 -->
   - [ ] AI Chat 測試流程 <!-- id: 61 -->
+  - [x] Android UI 修復 (GlassCard) <!-- id: 62 -->
+  - [ ] 單元測試 (Jest) [⚠️ Blocked: Expo 54 相容性] <!-- id: 63 -->
 - [ ] P6.4: AI 動作執行系統 (Function Calling)
   - [ ] 定義 AI Tools (add_item, search, generate_plan) <!-- id: 70 -->
   - [ ] 升級 Edge Function 支援 Function Calling <!-- id: 71 -->

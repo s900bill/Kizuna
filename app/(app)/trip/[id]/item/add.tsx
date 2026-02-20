@@ -78,6 +78,8 @@ export default function AddItineraryItemScreen() {
         location_name: string
         link: string
         notes: string
+        transport_mode: string
+        duration_minutes: string
     }>({
         title: params.prefillTitle || '',
         type: mapType(params.prefillType),
@@ -86,6 +88,8 @@ export default function AddItineraryItemScreen() {
         location_name: params.prefillLocation || '',
         link: params.prefillLink || '',
         notes: params.prefillNotes || '',
+        transport_mode: 'walking',
+        duration_minutes: '',
     })
 
     // Auto-fill time based on last item
@@ -155,6 +159,9 @@ export default function AddItineraryItemScreen() {
             link: form.link || undefined,
             notes: form.notes || undefined,
             wishlist_item_id: wishlistSourceId || undefined,
+            // P3.6 Traffic Time
+            transport_mode: form.type === 'transport' ? form.transport_mode : undefined,
+            duration_minutes: form.type === 'transport' ? (parseInt(form.duration_minutes) || undefined) : undefined,
         })
 
         if (success) {
@@ -166,10 +173,17 @@ export default function AddItineraryItemScreen() {
     const types: { value: ItineraryItem['type'], label: string, icon: any }[] = [
         { value: 'spot', label: '景點', icon: 'location' },
         { value: 'food', label: '餐廳', icon: 'restaurant' },
-        { value: 'transport', label: '交通', icon: 'train' },
+        { value: 'transport', label: '交通', icon: 'navigate' }, // changed icon to navigate
         { value: 'shopping', label: '購物', icon: 'cart' },
         { value: 'flight', label: '航班', icon: 'airplane' },
         { value: 'stay', label: '住宿', icon: 'bed' },
+    ]
+
+    const transportModes = [
+        { value: 'walking', label: '步行', icon: 'walk' },
+        { value: 'driving', label: '開車', icon: 'car' },
+        { value: 'transit', label: '大眾運輸', icon: 'train' },
+        { value: 'bicycle', label: '自行車', icon: 'bicycle' },
     ]
 
     // Format day label
@@ -261,11 +275,53 @@ export default function AddItineraryItemScreen() {
                             ))}
                         </ScrollView>
 
-                        {/* Title */}
+                        {/* Transport Mode (Only for Transport) */}
+                        {form.type === 'transport' && (
+                            <>
+                                <Text style={styles.label}>交通方式</Text>
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeScroll}>
+                                    {transportModes.map((mode) => (
+                                        <TouchableOpacity
+                                            key={mode.value}
+                                            testID={mode.value === 'walking' ? 'transport-mode-selector' : undefined} // For Maestro
+                                            style={[
+                                                styles.typeButton,
+                                                form.transport_mode === mode.value && styles.selectedTypeButton
+                                            ]}
+                                            onPress={() => setForm(prev => ({ ...prev, transport_mode: mode.value }))}
+                                        >
+                                            <Ionicons
+                                                name={mode.icon as any}
+                                                size={20}
+                                                color={form.transport_mode === mode.value ? '#fff' : '#6B7280'}
+                                            />
+                                            <Text style={[
+                                                styles.typeText,
+                                                form.transport_mode === mode.value && styles.selectedTypeText
+                                            ]}>{mode.label}</Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </ScrollView>
+
+                                <Text style={styles.label}>預估時間 (分鐘)</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    testID="duration-input" // For Maestro
+                                    placeholder="15"
+                                    placeholderTextColor="#9CA3AF"
+                                    value={form.duration_minutes}
+                                    onChangeText={text => setForm(prev => ({ ...prev, duration_minutes: text }))}
+                                    keyboardType="numeric"
+                                    returnKeyType="done"
+                                />
+                            </>
+                        )}
+
+                        {/* Title (Show for all types) */}
                         <Text style={styles.label}>標題 *</Text>
                         <TextInput
                             style={styles.input}
-                            placeholder="例如：清水寺、一蘭拉麵"
+                            placeholder={form.type === 'transport' ? "例如：步行至車站" : "例如：清水寺、一蘭拉麵"}
                             placeholderTextColor="#9CA3AF"
                             value={form.title}
                             onChangeText={text => setForm(prev => ({ ...prev, title: text }))}
@@ -274,7 +330,8 @@ export default function AddItineraryItemScreen() {
                             blurOnSubmit={false}
                         />
 
-                        {/* Time */}
+                        {/* Time - Hide Duration if Transport mode is active? No, keep Start/End for reference but maybe auto-calc? */}
+                        {/* For simplicity, keep manual time editing even for transport */}
                         <View style={styles.row}>
                             <View style={styles.halfInput}>
                                 <Text style={styles.label}>開始時間</Text>
@@ -294,35 +351,39 @@ export default function AddItineraryItemScreen() {
                             </View>
                         </View>
 
-                        {/* Location */}
-                        <Text style={styles.label}>地點</Text>
-                        <TextInput
-                            ref={locationRef}
-                            style={styles.input}
-                            placeholder="搜尋地點或是輸入地址"
-                            placeholderTextColor="#9CA3AF"
-                            value={form.location_name}
-                            onChangeText={text => setForm(prev => ({ ...prev, location_name: text }))}
-                            returnKeyType="next"
-                            onSubmitEditing={() => linkRef.current?.focus()}
-                            blurOnSubmit={false}
-                        />
+                        {/* Location (Hide for Transport) */}
+                        {form.type !== 'transport' && (
+                            <>
+                                <Text style={styles.label}>地點</Text>
+                                <TextInput
+                                    ref={locationRef}
+                                    style={styles.input}
+                                    placeholder="搜尋地點或是輸入地址"
+                                    placeholderTextColor="#9CA3AF"
+                                    value={form.location_name}
+                                    onChangeText={text => setForm(prev => ({ ...prev, location_name: text }))}
+                                    returnKeyType="next"
+                                    onSubmitEditing={() => linkRef.current?.focus()}
+                                    blurOnSubmit={false}
+                                />
 
-                        {/* Link */}
-                        <Text style={styles.label}>連結</Text>
-                        <TextInput
-                            ref={linkRef}
-                            style={styles.input}
-                            placeholder="貼上網址 (Google Maps, 餐廳預約...)"
-                            placeholderTextColor="#9CA3AF"
-                            value={form.link}
-                            onChangeText={text => setForm(prev => ({ ...prev, link: text }))}
-                            autoCapitalize="none"
-                            keyboardType="url"
-                            returnKeyType="next"
-                            onSubmitEditing={() => notesRef.current?.focus()}
-                            blurOnSubmit={false}
-                        />
+                                {/* Link */}
+                                <Text style={styles.label}>連結</Text>
+                                <TextInput
+                                    ref={linkRef}
+                                    style={styles.input}
+                                    placeholder="貼上網址 (Google Maps, 餐廳預約...)"
+                                    placeholderTextColor="#9CA3AF"
+                                    value={form.link}
+                                    onChangeText={text => setForm(prev => ({ ...prev, link: text }))}
+                                    autoCapitalize="none"
+                                    keyboardType="url"
+                                    returnKeyType="next"
+                                    onSubmitEditing={() => notesRef.current?.focus()}
+                                    blurOnSubmit={false}
+                                />
+                            </>
+                        )}
 
                         {/* Notes */}
                         <Text style={styles.label}>備註</Text>

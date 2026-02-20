@@ -1,0 +1,77 @@
+﻿
+> kizuna@1.0.0 test
+> jest
+
+npm : FAIL __tests__/lib
+/parsePlaceLink.test.ts
+位於 線路:1 字元:1
++ npm test > test_output
+.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~
+    + CategoryInfo      
+        : NotSpecified  
+  : (FAIL __tests__/.   
+ ..aceLink.test.ts:S    
+tring) [], RemoteEx    c
+eption
+    + FullyQualifiedErr 
+   orId : NativeComman  
+  dError
+ 
+  ??Test suite failed to
+ run
+
+    ReferenceError: You 
+are trying to `import` a
+ file outside of the sco
+pe of the test code.
+
+      at Runtime._execMo
+dule (node_modules/jest-
+runtime/build/index.js:1
+216:13)
+      at require (node_m
+odules/expo/src/winter/r
+untime.native.ts:20:43)
+      at getValue (node_
+modules/expo/src/winter/
+installGlobal.ts:97:21)
+      at Object.get [as 
+__ExpoImportMetaRegistry
+] (node_modules/expo/src
+/winter/installGlobal.ts
+:44:16)
+
+FAIL __tests__/hooks/use
+Usage.test.tsx
+  ??Test suite failed to
+ run
+
+    ReferenceError: You 
+are trying to `import` a
+ file outside of the sco
+pe of the test code.
+
+      at Runtime._execMo
+dule (node_modules/jest-
+runtime/build/index.js:1
+216:13)
+      at require (node_m
+odules/expo/src/winter/r
+untime.native.ts:20:43)
+      at getValue (node_
+modules/expo/src/winter/
+installGlobal.ts:97:21)
+      at Object.get [as 
+__ExpoImportMetaRegistry
+] (node_modules/expo/src
+/winter/installGlobal.ts
+:44:16)
+
+Test Suites: 2 failed, 2
+ total
+Tests:       0 total
+Snapshots:   0 total
+Time:        15.032 s
+Ran all test suites.

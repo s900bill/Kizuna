@@ -39,4 +39,10 @@ export interface ItineraryItem {
     opening_hours?: string
     rating?: number
     photo_url?: string
+    // P3.6 Traffic Time
+    transport_mode?: 'walking' | 'driving' | 'transit' | 'bicycle' | string
+    duration_minutes?: number
+    distance_meters?: number
+    from_place_id?: string
+    to_place_id?: string
 }

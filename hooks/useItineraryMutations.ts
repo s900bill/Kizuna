@@ -38,6 +38,12 @@ export function useItineraryMutations() {
                     opening_hours: item.opening_hours,
                     rating: item.rating,
                     photo_url: item.photo_url,
+                    // P3.6 Traffic Time
+                    transport_mode: item.transport_mode,
+                    duration_minutes: item.duration_minutes,
+                    distance_meters: item.distance_meters,
+                    from_place_id: item.from_place_id,
+                    to_place_id: item.to_place_id,
                 }])
                 .select()
                 .single()

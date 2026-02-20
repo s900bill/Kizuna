@@ -1,9 +1,10 @@
 import { useState, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { api } from '@/services/api'
 import { logger } from '@/lib/logger'
 import { useUsage } from '@/hooks/useUsage'
-import { aiService } from '@/services/ai'
+import { aiService, AIResponse } from '@/services/ai'
+import { tripEvents } from '@/utils/tripEvents'
+import { supabase } from '@/lib/supabase'
 
 export interface Message {
     id: string
@@ -22,13 +23,46 @@ export function useAIChat(tripId: string) {
 
     const toggleChat = useCallback(() => setVisible(prev => !prev), [])
 
+    // Build rich context for AI
+    const buildContext = useCallback(async () => {
+        try {
+            // Fetch trip details
+            const { data: trip } = await supabase
+                .from('trips')
+                .select('*')
+                .eq('id', tripId)
+                .single()
+
+            // Fetch trip days
+            const { data: days } = await supabase
+                .from('trip_days')
+                .select('*')
+                .eq('trip_id', tripId)
+                .order('day_index', { ascending: true })
+
+            return {
+                tripId,
+                tripName: trip?.name || 'Trip',
+                startDate: trip?.start_date,
+                endDate: trip?.end_date,
+                days: (days || []).map((d: any) => ({
+                    id: d.id,
+                    dayNumber: d.day_index + 1,
+                    date: d.date,
+                })),
+            }
+        } catch (error) {
+            logger.error('Failed to build AI context', error)
+            return { tripId, tripName: 'Trip', days: [] }
+        }
+    }, [tripId])
+
     const sendMessage = useCallback(async (text: string) => {
         if (!text.trim()) return
 
         // 1. Check Quota
         const hasQuota = await checkQuota('ai_chat')
         if (!hasQuota) {
-            // Should be handled by UI showing limit reached, but double check here
             logger.warn('AI Quota exceeded')
             return
         }
@@ -54,27 +88,34 @@ export function useAIChat(tripId: string) {
         }])
 
         try {
-            // Call AI Service
-            // Prepare context (TODO: Get actual trip details here or in service)
-            const context = { tripId, tripName: 'Current Trip', days: [] }
+            // Build rich context
+            const context = await buildContext()
 
-            // Format history for API (exclude thinking/error, last 10 messages)
+            // Format history for API (exclude thinking, last 10 messages)
             const history = [...messages, userMsg]
                 .filter(m => !m.isThinking)
-                .slice(-10) // Context window
+                .slice(-10)
                 .map(m => ({ role: m.role, content: m.content }))
 
-            // @ts-ignore - Ignore type check for now until context type is fixed
-            const content = await aiService.sendMessage(history, context)
+            const result: AIResponse = await aiService.sendMessage(history, context)
 
-            // Update usage (Best practice: handle on server, but client side for immediate UI)
+            logger.debug('AI Response received', { actionExecuted: result.actionExecuted, contentLength: result.content.length })
+
+            // Update usage
             await incrementUsage('ai_chat')
 
+            // Update message
             setMessages(prev => prev.map(msg =>
                 msg.id === thinkingMsgId
-                    ? { ...msg, content, isThinking: false }
+                    ? { ...msg, content: result.content, isThinking: false }
                     : msg
             ))
+
+            // If AI executed an action (e.g. added an item), refresh the timeline
+            if (result.actionExecuted) {
+                logger.info('AI action executed, refreshing itinerary')
+                tripEvents.emitItemUpdated()
+            }
 
         } catch (error) {
             logger.error('Send Message Failed', error)
@@ -86,7 +127,7 @@ export function useAIChat(tripId: string) {
         } finally {
             setLoading(false)
         }
-    }, [checkQuota, incrementUsage])
+    }, [messages, checkQuota, incrementUsage, buildContext])
 
     return {
         messages,
