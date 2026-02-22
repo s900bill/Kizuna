@@ -6,6 +6,7 @@
 ---
 
 ## 開發原則
+
 > 先釐清需求 → 規劃流程 → 再寫 code  
 > 每個功能都要從「新用戶角度」思考
 
@@ -14,6 +15,7 @@
 ## MVP Phase (最小可行產品)
 
 ### ✅ M1: Auth 身份驗證
+
 - [x] Email 註冊
 - [x] Email 登入
 - [x] Session 持久化 (AsyncStorage)
@@ -22,6 +24,7 @@
 - [ ] 處理 display_name 顯示
 
 ### ✅ M2: 建立 Trip
+
 - [x] 建立 Trip 表單 UI
   - [x] 行程名稱輸入
   - [x] 開始日期選擇
@@ -33,6 +36,7 @@
 - [x] 成功後顯示邀請碼 (目前直接返回列表，邀請碼在列表/詳情可見)
 
 ### ✅ M3: 加入 Trip
+
 - [x] 邀請碼輸入 UI
 - [x] 驗證邀請碼 (RPC: join_trip)
 - [x] 處理邀請碼無效 (RPC Exception)
@@ -40,12 +44,14 @@
 - [x] 處理重複加入 (RPC Check)
 
 ### ✅ M4: Trip List 首頁
+
 - [x] 從 trip_members JOIN trips 取得用戶行程
 - [x] TripCard 元件
 - [x] Empty State (顯示建立/加入按鈕)
 - [x] Header: 建立按鈕、加入按鈕
 
 ### ✅ M5: Trip Detail 時間軸
+
 - [x] Trip Header (名稱、日期、邀請碼、複製功能) [/] Glass Style Polish
 - [x] Day Tabs (Day 1, Day 2...) [/] Glass Style Polish
 - [x] 時間軸 UI
@@ -56,22 +62,24 @@
 - [x] 複製邀請碼功能 (expo-clipboard)
 
 ### ✅ M6: 長輩模式
+
 - [x] Global State 切換開關 (AsyncStorage 持久化)
 - [x] 字體放大 (1.5x) - 部分元件
 - [x] 隱藏編輯按鈕 (首頁新增/加入)
 - [ ] 更多元件套用 (延後)
-
 
 ---
 
 ## Phase 2 (重要功能)
 
 ### ✅ P2.1: 編輯行程
+
 - [x] 新增行程項目 表單
 - [x] 修改行程項目
 - [x] 刪除行程項目
 
 ### ✅ P2.2: 即時位置
+
 - [x] expo-location 前景定位
 - [x] Supabase Realtime 廣播
 - [x] 地圖顯示成員位置
@@ -79,11 +87,13 @@
 - [ ] **背景定位 (需 Dev Build，延後)**
 
 ### ✅ P2.3: 費用記帳
+
 - [x] 記帳表單 (金額、項目、幣別)
 - [x] 分攤方式選擇 (MVP: 預設平分)
 - [x] 選擇參與者 (付款人)
 
 ### ✅ P2.4: 費用結算
+
 - [x] 計算誰欠誰
 - [x] 債務簡化演算法
 - [x] 結算摘要 UI
@@ -100,8 +110,8 @@
   - [ ] 允許重複添加到行程 <!-- id: 22 -->
   - [ ] Google 地圖清單同步 (需 OAuth)
   - [ ] 分享功能 (Deep Link)
-- [/] P3.2: 行程編輯優化
-  - [ ] 新增行程預設時間接續上一筆結束時間 <!-- id: 23 -->
+- [x] P3.2: 行程編輯優化
+  - [x] 新增行程預設時間接續上一筆結束時間 <!-- id: 23 -->
   - [x] 新增「連結」輸入欄位 <!-- id: 24 -->
 - [ ] P3.3: 離線快取 (MMKV)
 - [x] P3.4: 日語會話 + TTS
@@ -119,6 +129,7 @@
 ## Phase 4 (用戶管理)
 
 ### ✅ P4.1: 用戶設定頁
+
 - [x] 新增 User Profile 頁面
 - [x] 顯示名稱編輯
 - [x] 變更密碼
@@ -126,12 +137,14 @@
 - [x] 登出移到這裡
 
 ### 🔲 P4.2: 認證增強
+
 - [x] 註冊密碼確認 (輸入兩次) <!-- id: 8 -->
 - [x] Email 檢查重複 <!-- id: 9 -->
 - [ ] Google 登入
 - [ ] Apple 登入
 
 ### 🔲 P4.3: 行程管理
+
 - [x] 刪除行程功能 <!-- id: 10 -->
 - [x] 邀請碼移到較不顯眼的位置 <!-- id: 11 -->
 
@@ -169,17 +182,19 @@
   - [ ] AI Chat 測試流程 <!-- id: 61 -->
   - [x] Android UI 修復 (GlassCard) <!-- id: 62 -->
   - [ ] 單元測試 (Jest) [⚠️ Blocked: Expo 54 相容性] <!-- id: 63 -->
-- [ ] P6.4: AI 動作執行系統 (Function Calling)
-  - [ ] 定義 AI Tools (add_item, search, generate_plan) <!-- id: 70 -->
-  - [ ] 升級 Edge Function 支援 Function Calling <!-- id: 71 -->
-  - [ ] 權限驗證與資料驗證 <!-- id: 72 -->
-  - [ ] 前端 UI 同步更新機制 <!-- id: 73 -->
+- [x] P6.4: AI 動作執行系統 (Function Calling)
+  - [x] 定義 AI Tools (add_item, get_itinerary) <!-- id: 70 -->
+  - [x] 升級 Edge Function 支援 Function Calling <!-- id: 71 -->
+  - [x] Prompt Injection 三層防護（正則過濾、System Prompt、XML 隔離）<!-- id: 72 -->
+  - [x] 前端 UI 同步更新機制（tripEvents.emitItemUpdated）<!-- id: 73 -->
+  - [ ] AI 行程添加備註/地點/交通資訊（P2 優化）<!-- id: 74 -->
 
 ---
 
 ## 當前進度
 
-**已完成**: 
+**已完成**:
+
 - M1-M6 Complete
 - P2.1-P2.4 Complete
 - P3.1 口袋名單基本 CRUD + Google 連結解析
@@ -194,13 +209,27 @@
 - **P6.3** TDD 測試流程建置
 
 **進行中**:
+
 - **P6.2**: AI 對話進階功能 (需 P6.4 支援)
 - **P6.4**: AI 動作執行系統規劃中
 
 **下一步**:
+
 - **P6.4**: 實作 AI Function Calling (新增行程、搜尋店家)
 - **P3.1**: 口袋名單 UI 優化 (顯示 Day X、重複添加)
 - **P3.2**: 行程編輯優化 (預設時間、連結欄位)
+
+---
+
+## ⚠️ 已知 Bug（待修復）
+
+| #   | Bug                                | 平台   | 根因                                                                    | 優先級 |
+| --- | ---------------------------------- | ------ | ----------------------------------------------------------------------- | ------ |
+| B1  | 刪除行程按鈕按了沒反應             | 網頁版 | `Alert.alert()` 在 web 不支援，需換成 web-compatible confirm            | 高     |
+| B2  | AI 規劃行程資訊不完整              | 全平台 | Edge Function `add_itinerary_item` 未傳 `locationName`/`notes`/交通資訊 | 中     |
+| B3  | `wishlist/add.tsx` TypeScript 錯誤 | 編譯   | `addItem` → 應為 `createItem`（hook 重構後未更新）                      | 中     |
+
+> **B2 說明**：連結欄位已存在（`add.tsx` line 371），只有「交通」類型時才隱藏，其他類型正常顯示。
 
 ---
 
@@ -210,3 +239,4 @@
 2. **邀請碼自動生成** - 使用資料庫 Trigger
 3. **RLS 政策** - 確保只能看到自己參與的行程
 4. **長輩模式優先** - 每個 UI 都要考慮簡化版本
+5. **網頁版相容性** - React Native Alert、SecureStore 等 API 在 web 需特別處理
