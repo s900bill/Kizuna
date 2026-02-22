@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";
 import { useUsage } from "@/hooks/useUsage";
-import { aiService, AIResponse } from "@/services/ai";
+import { aiService, AIResponse, AIActionItem } from "@/services/ai";
 import { tripEvents } from "@/utils/tripEvents";
 import { supabase } from "@/lib/supabase";
 
@@ -17,12 +17,19 @@ export interface Message {
 // Timeout duration for AI requests (30 seconds)
 const AI_TIMEOUT_MS = 30000;
 
+interface ActionBatch {
+  batchId: string;
+  actions: AIActionItem[];
+  timestamp: number;
+}
+
 export function useAIChat(tripId: string) {
   const { user } = useAuth();
   const { incrementUsage, checkQuota } = useUsage();
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [actionLog, setActionLog] = useState<ActionBatch[]>([]); // undo log
   // Use ref to track latest messages for sendMessage closure
   const messagesRef = useRef<Message[]>([]);
   messagesRef.current = messages;
@@ -170,9 +177,20 @@ export function useAIChat(tripId: string) {
           ),
         );
 
-        // If AI executed an action, refresh the timeline (non-blocking)
+        // If AI executed an action, refresh the timeline and log for undo
         if (result.actionExecuted) {
           logger.info("AI action executed, refreshing itinerary");
+
+          // Log the batch for undo
+          if (result.actionItems && result.actionItems.length > 0) {
+            const batch: ActionBatch = {
+              batchId: Date.now().toString(),
+              actions: result.actionItems,
+              timestamp: Date.now(),
+            };
+            setActionLog((prev) => [...prev, batch]);
+          }
+
           // Use setTimeout to ensure state update completes before triggering refresh
           setTimeout(() => {
             tripEvents.emitItemUpdated();
@@ -198,11 +216,72 @@ export function useAIChat(tripId: string) {
     [checkQuota, incrementUsage, buildContext],
   );
 
+  // Undo last batch of AI actions
+  const undoLastBatch = useCallback(async () => {
+    if (actionLog.length === 0) return false;
+
+    const lastBatch = actionLog[actionLog.length - 1];
+    logger.info("Undoing batch", {
+      batchId: lastBatch.batchId,
+      actions: lastBatch.actions.length,
+    });
+
+    let allSuccess = true;
+    // Reverse actions in reverse order
+    for (const action of [...lastBatch.actions].reverse()) {
+      if (action.action === "add" && action.itemId) {
+        // Undo add → delete the item
+        const { error } = await supabase
+          .from("itinerary_items")
+          .delete()
+          .eq("id", action.itemId);
+        if (error) {
+          logger.error("Undo add failed", error);
+          allSuccess = false;
+        }
+      } else if (action.action === "delete" && action.deletedItem) {
+        // Undo delete → re-insert the item
+        const { id, created_at, updated_at, ...restItem } = action.deletedItem;
+        const { error } = await supabase
+          .from("itinerary_items")
+          .insert([restItem]);
+        if (error) {
+          logger.error("Undo delete failed", error);
+          allSuccess = false;
+        }
+      } else if (
+        action.action === "update" &&
+        action.itemId &&
+        action.originalData
+      ) {
+        // Undo update → restore original fields
+        const { id, created_at, updated_at, ...original } = action.originalData;
+        const { error } = await supabase
+          .from("itinerary_items")
+          .update(original)
+          .eq("id", action.itemId);
+        if (error) {
+          logger.error("Undo update failed", error);
+          allSuccess = false;
+        }
+      }
+    }
+
+    // Remove the last batch from log
+    setActionLog((prev) => prev.slice(0, -1));
+
+    // Refresh timeline
+    setTimeout(() => tripEvents.emitItemUpdated(), 300);
+    return allSuccess;
+  }, [actionLog]);
+
   return {
     messages,
     loading,
     visible,
     toggleChat,
     sendMessage,
+    canUndo: actionLog.length > 0,
+    undoLastBatch,
   };
 }

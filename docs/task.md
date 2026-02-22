@@ -1,7 +1,7 @@
 # Kizuna 旅遊 App - 開發任務清單
 
-**版本**: 2.3 (P6.4 AI Function Calling 完成)  
-**日期**: 2026-02-22
+**版本**: 2.4 (P6.4 AI Function Calling Phase 2 完成)  
+**日期**: 2026-02-23
 
 ---
 
@@ -187,8 +187,10 @@
   - [x] 升級 Edge Function 支援 Function Calling <!-- id: 71 -->
   - [x] Prompt Injection 三層防護（正則過濾、System Prompt、XML 隔離）<!-- id: 72 -->
   - [x] 前端 UI 同步更新機制（tripEvents.emitItemUpdated）<!-- id: 73 -->
-  - [ ] AI 行程添加備註/地點/交通資訊（新增時自動填入）<!-- id: 74 -->
-  - [ ] 新增 `update_itinerary_item` 工具（讓 AI 可編輯現有行程的備註/連結）<!-- id: 75 -->
+  - [x] AI 行程添加備註/地點/交通資訊（新增時自動填入）<!-- id: 74 -->
+  - [x] 新增 `update_itinerary_item` 工具（讓 AI 可編輯現有行程的備註/連結）<!-- id: 75 -->
+  - [x] 新增 `delete_itinerary_item` 工具（讓 AI 可刪除不要的行程）<!-- id: 76 -->
+  - [x] AI 操作撤銷機制（前端 actionLog 批次追蹤 + undo_last_batch）<!-- id: 77 -->
 
 ---
 
@@ -199,6 +201,7 @@
 - M1-M6 Complete
 - P2.1-P2.4 Complete
 - P3.1 口袋名單基本 CRUD + Google 連結解析
+- P3.2 行程編輯優化（時間自動接續、連結欄位、口袋名單帶入）
 - P3.4 日語會話 + TTS
 - P4.1 Complete (Profile, 密碼變更)
 - P4.2 部分完成 (密碼確認, Email檢查)
@@ -208,29 +211,28 @@
 - **P6.1** Freemium 計次系統
 - **P6.2** AI Chat 基礎功能 (對話 UI + Gemini 整合)
 - **P6.3** TDD 測試流程建置
+- **P6.4** AI Function Calling Phase 1 & 2 (CRUD + Undo 機制 + Prompt Injection 防護)
+- **Bug 全清**: B1 刪除按鈕、B2 AI 行程資訊、B3 編輯畫面補齊、B4 網頁版 back() 卡住
 
 **進行中**:
 
-- **P6.2**: AI 對話進階功能 (需 P6.4 支援)
-- **P6.4**: AI 動作執行系統規劃中
+- P3.1：允許重複添加口袋名單項目到行程
 
 **下一步**:
 
-- **P6.4**: 實作 AI Function Calling (新增行程、搜尋店家)
-- **P3.1**: 口袋名單 UI 優化 (顯示 Day X、重複添加)
-- **P3.2**: 行程編輯優化 (預設時間、連結欄位)
+- P3.3: 離線快取 (MMKV)
+- P3.6: 交通時間規劃 (Google Directions API 等)
+- P4.2: 認證增強 (Google/Apple 登入)
 
 ---
 
-## ⚠️ 已知 Bug（待修復）
+## ✅ Bug 修復記錄
 
-| #   | Bug                                | 平台   | 根因                                                                    | 優先級 |
-| --- | ---------------------------------- | ------ | ----------------------------------------------------------------------- | ------ |
-| B1  | 刪除行程按鈕按了沒反應             | 網頁版 | `Alert.alert()` 在 web 不支援，需換成 web-compatible confirm            | 高     |
-| B2  | AI 規劃行程資訊不完整              | 全平台 | Edge Function `add_itinerary_item` 未傳 `locationName`/`notes`/交通資訊 | 中     |
-| B3  | `wishlist/add.tsx` TypeScript 錯誤 | 編譯   | `addItem` → 應為 `createItem`（hook 重構後未更新）                      | 中     |
-
-> **B2 說明**：連結欄位已存在（`add.tsx` line 371），只有「交通」類型時才隱藏，其他類型正常顯示。
+| #   | Bug                            | 平台   | 根因                                            | 狀態                                   |
+| --- | ------------------------------ | ------ | ----------------------------------------------- | -------------------------------------- |
+| B1  | 刪除行程按鈕按了沒反應         | 網頁版 | `Alert.alert()` 在 web 不支援                   | ✅ 已修（`window.confirm` 相容）       |
+| B2  | AI 規劃行程資訊不完整          | 全平台 | System Prompt 未要求填入 `locationName`/`notes` | ✅ 已修（System Prompt 更新）          |
+| B3  | 編輯畫面缺少連結欄位和口袋名單 | 全平台 | `[itemId].tsx` 未加入對應元件                   | ✅ 已修（補齊欄位與 WishlistSelector） |
 
 ---
 

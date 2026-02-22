@@ -89,9 +89,47 @@ const toolDeclarations = [
     },
   },
   {
+    name: "update_itinerary_item",
+    description:
+      "修改現有行程項目的資訊，例如時間、備註、地點。當使用者要改時間、加備註或更改已有行程內容時使用。需先用 get_current_itinerary 取得 itemId。",
+    parameters: {
+      type: "object",
+      properties: {
+        itemId: {
+          type: "string",
+          description: "要修改的行程項目 ID（從 get_current_itinerary 取得）",
+        },
+        title: { type: "string", description: "新標題（可不傳）" },
+        startTime: {
+          type: "string",
+          description: "新開始時間 HH:mm（可不傳）",
+        },
+        endTime: { type: "string", description: "新結束時間 HH:mm（可不傳）" },
+        locationName: { type: "string", description: "新地點（可不傳）" },
+        notes: { type: "string", description: "新備註（可不傳）" },
+      },
+      required: ["itemId"],
+    },
+  },
+  {
+    name: "delete_itinerary_item",
+    description:
+      "刪除一個行程項目。當使用者要移除行程時使用。需先用 get_current_itinerary 取得 itemId。",
+    parameters: {
+      type: "object",
+      properties: {
+        itemId: {
+          type: "string",
+          description: "要刪除的行程項目 ID（從 get_current_itinerary 取得）",
+        },
+      },
+      required: ["itemId"],
+    },
+  },
+  {
     name: "get_current_itinerary",
     description:
-      "取得目前行程的所有內容，包括每一天的行程項目。當使用者問行程內容、要查看安排、或 AI 需要了解現有行程來做安排決策時使用。",
+      "取得目前行程的所有內容，包括每一天的行程項目和各項目 ID。當使用者問行程內容、要查看安排、或 AI 需要了解現有行程來做修改/刪除決策時使用。",
     parameters: {
       type: "object",
       properties: {},
@@ -199,7 +237,7 @@ async function executeGetItinerary(
 ) {
   const { data: items, error } = await supabaseAdmin
     .from("itinerary_items")
-    .select("*")
+    .select("id, title, type, start_time, end_time, location_name, day_id")
     .eq("trip_id", tripId)
     .order("start_time", { ascending: true });
 
@@ -211,6 +249,7 @@ async function executeGetItinerary(
     const dayItems = (items || [])
       .filter((item: any) => item.day_id === day.id)
       .map((item: any) => ({
+        itemId: item.id,
         title: item.title,
         type: item.type,
         startTime: item.start_time?.slice(0, 5),
@@ -229,6 +268,71 @@ async function executeGetItinerary(
   return { success: true, itinerary };
 }
 
+async function executeUpdateItem(supabaseAdmin: any, args: any) {
+  const { itemId, title, startTime, endTime, locationName, notes } = args;
+
+  if (!itemId) return { success: false, error: "缺少 itemId" };
+
+  // First fetch the original data for undo
+  const { data: original } = await supabaseAdmin
+    .from("itinerary_items")
+    .select("*")
+    .eq("id", itemId)
+    .single();
+
+  const updates: any = {};
+  if (title !== undefined) updates.title = title;
+  if (startTime !== undefined) updates.start_time = `${startTime}:00`;
+  if (endTime !== undefined) updates.end_time = `${endTime}:00`;
+  if (locationName !== undefined) updates.location_name = locationName;
+  if (notes !== undefined) updates.notes = notes;
+
+  if (Object.keys(updates).length === 0) {
+    return { success: false, error: "沒有提供任何要更新的欄位" };
+  }
+
+  const { error } = await supabaseAdmin
+    .from("itinerary_items")
+    .update(updates)
+    .eq("id", itemId);
+
+  if (error) return { success: false, error: `更新失敗：${error.message}` };
+
+  return {
+    success: true,
+    itemId,
+    originalData: original, // for undo
+    message: `已成功更新「${original?.title || itemId}」`,
+  };
+}
+
+async function executeDeleteItem(supabaseAdmin: any, args: any) {
+  const { itemId } = args;
+
+  if (!itemId) return { success: false, error: "缺少 itemId" };
+
+  // First fetch original data for undo
+  const { data: original } = await supabaseAdmin
+    .from("itinerary_items")
+    .select("*")
+    .eq("id", itemId)
+    .single();
+
+  const { error } = await supabaseAdmin
+    .from("itinerary_items")
+    .delete()
+    .eq("id", itemId);
+
+  if (error) return { success: false, error: `刪除失敗：${error.message}` };
+
+  return {
+    success: true,
+    itemId,
+    deletedItem: original, // for undo restore
+    message: `已成功刪除「${original?.title || itemId}」`,
+  };
+}
+
 // ── Build compact System Prompt (token-optimized + anti-injection) ──
 function buildSystemPrompt(
   tripName: string,
@@ -241,8 +345,10 @@ function buildSystemPrompt(
 
 【能力】
 1. 新增行程 (add_itinerary_item) - 可一次或多次呼叫
-2. 查看行程 (get_current_itinerary)
-3. 推薦景點/餐廳/咖啡廳
+2. 修改行程 (update_itinerary_item) - 先用查看行程取得 itemId
+3. 刪除行程 (delete_itinerary_item) - 先用查看行程取得 itemId
+4. 查看行程 (get_current_itinerary) - 含各項目 itemId
+5. 推薦景點/餐廳/咖啡廳
 
 【類型】food=餐廳 spot=景點 transport=交通 shopping=購物 flight=航班 stay=住宿
 
@@ -409,6 +515,7 @@ serve(async (req) => {
 
     let candidate = data.candidates?.[0];
     let actionExecuted = false;
+    const actionItems: any[] = []; // Track all actions for undo
 
     // ── Function Call Loop ──
     const maxIterations = 5; // Allow more iterations for multi-item plans
@@ -431,7 +538,30 @@ serve(async (req) => {
         fnResult = { error: "Database not available" };
       } else if (fnName === "add_itinerary_item") {
         fnResult = await executeAddItem(supabaseAdmin, tripId, days, fnArgs);
-        if (fnResult.success) actionExecuted = true;
+        if (fnResult.success) {
+          actionExecuted = true;
+          actionItems.push({ action: "add", itemId: fnResult.item?.id });
+        }
+      } else if (fnName === "update_itinerary_item") {
+        fnResult = await executeUpdateItem(supabaseAdmin, fnArgs);
+        if (fnResult.success) {
+          actionExecuted = true;
+          actionItems.push({
+            action: "update",
+            itemId: fnResult.itemId,
+            originalData: fnResult.originalData,
+          });
+        }
+      } else if (fnName === "delete_itinerary_item") {
+        fnResult = await executeDeleteItem(supabaseAdmin, fnArgs);
+        if (fnResult.success) {
+          actionExecuted = true;
+          actionItems.push({
+            action: "delete",
+            itemId: fnResult.itemId,
+            deletedItem: fnResult.deletedItem,
+          });
+        }
       } else if (fnName === "get_current_itinerary") {
         fnResult = await executeGetItinerary(supabaseAdmin, tripId, days);
       }
@@ -474,10 +604,13 @@ serve(async (req) => {
     // ── Extract final text response ──
     const text = candidate?.content?.parts?.[0]?.text || "抱歉，無法產生回覆。";
 
-    return new Response(JSON.stringify({ content: text, actionExecuted }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
-    });
+    return new Response(
+      JSON.stringify({ content: text, actionExecuted, actionItems }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      },
+    );
   } catch (error) {
     console.error("Edge Function Error:", error);
     return new Response(JSON.stringify({ error: error.message }), {

@@ -19,9 +19,17 @@ export interface ChatContext {
   }[];
 }
 
+export interface AIActionItem {
+  action: "add" | "update" | "delete";
+  itemId?: string;
+  originalData?: any; // for update undo
+  deletedItem?: any; // for delete undo
+}
+
 export interface AIResponse {
   content: string;
   actionExecuted: boolean;
+  actionItems: AIActionItem[];
 }
 
 class AIService {
@@ -60,6 +68,7 @@ class AIService {
       return {
         content: data.content as string,
         actionExecuted: data.actionExecuted === true,
+        actionItems: (data.actionItems || []) as AIActionItem[],
       };
     } catch (error) {
       logger.error("AI Service Error", error);

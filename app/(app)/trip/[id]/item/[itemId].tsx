@@ -132,18 +132,34 @@ export default function EditItineraryItemScreen() {
   };
 
   const handleDelete = async () => {
-    Alert.alert("刪除行程", "確定要刪除這個行程嗎？此操作無法復原。", [
+    const confirmMessage = "確定要刪除這個行程嗎？此操作無法復原。";
+
+    const doDelete = async () => {
+      const success = await deleteItem(itemId);
+      if (success) {
+        // On web, router.back() can freeze if page was opened directly (no history)
+        // Use replace to navigate to trip page reliably
+        if (typeof window !== "undefined" && !window.history?.length) {
+          router.replace(`/(app)/trip/${tripId}`);
+        } else {
+          router.back();
+        }
+      }
+    };
+
+    // Web: window.confirm
+    if (
+      typeof window !== "undefined" &&
+      typeof (window as any).confirm === "function"
+    ) {
+      if ((window as any).confirm(confirmMessage)) doDelete();
+      return;
+    }
+
+    // Native: Alert.alert
+    Alert.alert("刪除行程", confirmMessage, [
       { text: "取消", style: "cancel" },
-      {
-        text: "刪除",
-        style: "destructive",
-        onPress: async () => {
-          const success = await deleteItem(itemId);
-          if (success) {
-            router.back();
-          }
-        },
-      },
+      { text: "刪除", style: "destructive", onPress: doDelete },
     ]);
   };
 
