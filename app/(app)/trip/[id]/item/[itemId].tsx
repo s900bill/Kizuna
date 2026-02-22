@@ -577,4 +577,22 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
   },
+  wishlistButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FDF2F8",
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginBottom: 8,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: "#FBCFE8",
+    borderStyle: "dashed",
+  },
+  wishlistButtonText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#DB2777",
+  },
 });
