@@ -187,7 +187,8 @@
   - [x] 升級 Edge Function 支援 Function Calling <!-- id: 71 -->
   - [x] Prompt Injection 三層防護（正則過濾、System Prompt、XML 隔離）<!-- id: 72 -->
   - [x] 前端 UI 同步更新機制（tripEvents.emitItemUpdated）<!-- id: 73 -->
-  - [ ] AI 行程添加備註/地點/交通資訊（P2 優化）<!-- id: 74 -->
+  - [ ] AI 行程添加備註/地點/交通資訊（新增時自動填入）<!-- id: 74 -->
+  - [ ] 新增 `update_itinerary_item` 工具（讓 AI 可編輯現有行程的備註/連結）<!-- id: 75 -->
 
 ---
 
