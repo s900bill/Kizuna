@@ -1,0 +1,8 @@
+﻿components/WishlistTab.tsx(194,33): error TS2339: Property 'cardWrapper' does not exist on type '{ container: { flex: number; }; listContent: { padding: number; paddingBottom: number; }; centerContainer: { flex: number; justifyContent: "center"; alignItems: "center"; padding: number; }; errorText: { ...; }; ... 21 more ...; fab: { ...; }; }'.
+supabase/functions/chat-ai/index.ts(1,23): error TS2307: Cannot find module 'https://deno.land/std@0.168.0/http/server.ts' or its corresponding type declarations.
+supabase/functions/chat-ai/index.ts(2,30): error TS2307: Cannot find module 'https://esm.sh/@supabase/supabase-js@2.49.1' or its corresponding type declarations.
+supabase/functions/chat-ai/index.ts(381,14): error TS7006: Parameter 'req' implicitly has an 'any' type.
+supabase/functions/chat-ai/index.ts(388,20): error TS2304: Cannot find name 'Deno'.
+supabase/functions/chat-ai/index.ts(389,25): error TS2304: Cannot find name 'Deno'.
+supabase/functions/chat-ai/index.ts(390,32): error TS2304: Cannot find name 'Deno'.
+supabase/functions/chat-ai/index.ts(616,49): error TS18046: 'error' is of type 'unknown'.

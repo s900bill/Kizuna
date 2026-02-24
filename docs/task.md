@@ -103,11 +103,11 @@
 ## Phase 3 (進階功能)
 
 - [x] P3.1: 口袋名單
-  - [x] 基本 CRUD
+  - [x] 基本 CRUD (含編輯功能)
   - [x] 貼連結自動辨識 (Google Places API) <!-- id: 20 -->
   - [x] 顯示「已在 Day X」標記 <!-- id: 21 -->
   - [x] 新增行程時可從口袋名單選擇 <!-- id: 12 -->
-  - [ ] 允許重複添加到行程 <!-- id: 22 -->
+  - [x] 允許重複添加到行程 <!-- id: 22 -->
   - [ ] Google 地圖清單同步 (需 OAuth)
   - [ ] 分享功能 (Deep Link)
 - [x] P3.2: 行程編輯優化
@@ -191,6 +191,7 @@
   - [x] 新增 `update_itinerary_item` 工具（讓 AI 可編輯現有行程的備註/連結）<!-- id: 75 -->
   - [x] 新增 `delete_itinerary_item` 工具（讓 AI 可刪除不要的行程）<!-- id: 76 -->
   - [x] AI 操作撤銷機制（前端 actionLog 批次追蹤 + undo_last_batch）<!-- id: 77 -->
+  - [ ] AI 願望清單管理 (呼叫 function 新增/編輯願望、加入行程) <!-- id: 78 -->
 
 ---
 

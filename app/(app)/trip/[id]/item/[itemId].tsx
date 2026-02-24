@@ -422,12 +422,19 @@ export default function EditItineraryItemScreen() {
           setForm((prev) => ({
             ...prev,
             title: item.title,
-            type: (["food", "spot", "shopping", "stay"].includes(item.type)
+            type: ([
+              "food",
+              "spot",
+              "shopping",
+              "stay",
+              "transport",
+              "flight",
+            ].includes(item.type || "")
               ? item.type
               : "spot") as ItineraryItem["type"],
-            location_name: item.location_name || prev.location_name,
-            link: item.link || prev.link,
-            notes: item.notes || prev.notes,
+            location_name: item.location_name || prev.location_name || "",
+            link: item.link || prev.link || "",
+            notes: item.notes || prev.notes || "",
           }));
           setWishlistModalVisible(false);
         }}
