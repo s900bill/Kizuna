@@ -54,6 +54,8 @@ export default function EditItineraryItemScreen() {
     location_name: string;
     link: string;
     notes: string;
+    transport_mode: string;
+    duration_minutes: string;
   }>({
     title: "",
     type: "spot",
@@ -62,6 +64,8 @@ export default function EditItineraryItemScreen() {
     location_name: "",
     link: "",
     notes: "",
+    transport_mode: "walking",
+    duration_minutes: "",
   });
 
   const fetchItem = useCallback(async () => {
@@ -84,6 +88,10 @@ export default function EditItineraryItemScreen() {
           location_name: data.location_name || "",
           link: data.link || "",
           notes: data.notes || "",
+          transport_mode: data.transport_mode || "walking",
+          duration_minutes: data.duration_minutes
+            ? data.duration_minutes.toString()
+            : "",
         });
         setSelectedDayId(data.day_id);
       }
@@ -124,6 +132,12 @@ export default function EditItineraryItemScreen() {
       location_name: form.location_name || undefined,
       link: form.link || undefined,
       notes: form.notes || undefined,
+      transport_mode:
+        form.type === "transport" ? form.transport_mode : undefined,
+      duration_minutes:
+        form.type === "transport"
+          ? parseInt(form.duration_minutes) || undefined
+          : undefined,
     });
 
     if (success) {
@@ -166,10 +180,17 @@ export default function EditItineraryItemScreen() {
   const types: { value: ItineraryItem["type"]; label: string; icon: any }[] = [
     { value: "spot", label: "景點", icon: "location" },
     { value: "food", label: "餐廳", icon: "restaurant" },
-    { value: "transport", label: "交通", icon: "train" },
+    { value: "transport", label: "交通", icon: "navigate" },
     { value: "shopping", label: "購物", icon: "cart" },
     { value: "flight", label: "航班", icon: "airplane" },
     { value: "stay", label: "住宿", icon: "bed" },
+  ];
+
+  const transportModes = [
+    { value: "walking", label: "步行", icon: "walk" },
+    { value: "driving", label: "開車", icon: "car" },
+    { value: "transit", label: "大眾運輸", icon: "train" },
+    { value: "bicycle", label: "自行車", icon: "bicycle" },
   ];
 
   // Format day label
@@ -315,6 +336,62 @@ export default function EditItineraryItemScreen() {
             </TouchableOpacity>
           ))}
         </ScrollView>
+
+        {/* Transport Mode (Only for Transport) */}
+        {form.type === "transport" && (
+          <>
+            <Text style={styles.label}>交通方式</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.typeScroll}
+            >
+              {transportModes.map((mode) => (
+                <TouchableOpacity
+                  key={mode.value}
+                  style={[
+                    styles.typeButton,
+                    form.transport_mode === mode.value &&
+                      styles.selectedTypeButton,
+                  ]}
+                  onPress={() =>
+                    setForm((prev) => ({ ...prev, transport_mode: mode.value }))
+                  }
+                >
+                  <Ionicons
+                    name={mode.icon as any}
+                    size={20}
+                    color={
+                      form.transport_mode === mode.value ? "#fff" : "#6B7280"
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.typeText,
+                      form.transport_mode === mode.value &&
+                        styles.selectedTypeText,
+                    ]}
+                  >
+                    {mode.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.label}>預估時間 (分鐘)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="15"
+              placeholderTextColor="#9CA3AF"
+              value={form.duration_minutes}
+              onChangeText={(text) =>
+                setForm((prev) => ({ ...prev, duration_minutes: text }))
+              }
+              keyboardType="numeric"
+              returnKeyType="done"
+            />
+          </>
+        )}
 
         {/* Title */}
         <Text style={styles.label}>標題 *</Text>

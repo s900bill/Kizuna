@@ -214,6 +214,7 @@
 - **P6.3** TDD 測試流程建置
 - **P6.4** AI Function Calling Phase 1 & 2 (CRUD + Undo 機制 + Prompt Injection 防護)
 - **Bug 全清**: B1 刪除按鈕、B2 AI 行程資訊、B3 編輯畫面補齊、B4 網頁版 back() 卡住
+- **P3.6** 交通導航支援 (AI 估算 + Google Maps 深度連結)
 
 **進行中**:
 
@@ -222,7 +223,7 @@
 **下一步**:
 
 - P3.3: 離線快取 (MMKV)
-- P3.6: 交通時間規劃 (Google Directions API 等)
+- P3.6 交通時間規劃 (Google Directions Deep Link)
 - P4.2: 認證增強 (Google/Apple 登入)
 
 ---
