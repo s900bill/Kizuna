@@ -9,7 +9,8 @@
     "web": "expo start --web",
     "assign-user-to-trip": "tsx scripts/assign-user-to-trip.ts",
     "test": "jest",
-    "android:build": "powershell -ExecutionPolicy Bypass -File ./scripts/build-android.ps1"
+    "android:build": "powershell -ExecutionPolicy Bypass -File ./scripts/build-android.ps1",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
