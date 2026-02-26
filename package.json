@@ -22,6 +22,7 @@
     "expo-blur": "~15.0.8",
     "expo-clipboard": "~8.0.8",
     "expo-constants": "~18.0.13",
+    "expo-dev-client": "~6.0.20",
     "expo-linear-gradient": "~15.0.8",
     "expo-linking": "~8.0.11",
     "expo-location": "~19.0.8",
@@ -56,6 +57,10 @@
     "ts-jest": "^29.4.6",
     "tsx": "^4.21.0",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "react": "19.1.0",
+    "react-test-renderer": "19.1.0"
   },
   "private": true
 }
