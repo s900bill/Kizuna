@@ -22,6 +22,7 @@ import { supabase } from "@/lib/supabase";
 import { ItineraryItem } from "@/types/trip";
 import { TimePickerField } from "@/components/TimePickerField";
 import { WishlistSelector } from "@/components/WishlistSelector";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 
 export default function EditItineraryItemScreen() {
   const { id: tripId, itemId } = useLocalSearchParams<{
@@ -219,43 +220,26 @@ export default function EditItineraryItemScreen() {
       style={[styles.container, { paddingBottom: insets.bottom }]}
       keyboardVerticalOffset={100}
     >
-      <Stack.Screen
-        options={{
-          title: "編輯行程",
-          headerShown: true,
-          headerLeft: () => (
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: "#F3F4F6", // Subtle background to define the circle
-                justifyContent: "center",
-                alignItems: "center",
-                marginLeft: 0, // Reset margin
-              }}
-            >
-              <Ionicons name="chevron-back" size={20} color="#111827" />
-            </TouchableOpacity>
-          ),
-          headerRight: () => (
-            <TouchableOpacity
-              onPress={handleDelete}
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: "#FEE2E2", // Light red background
-                justifyContent: "center",
-                alignItems: "center",
-                marginRight: 0,
-              }}
-            >
-              <Ionicons name="trash-outline" size={20} color="#EF4444" />
-            </TouchableOpacity>
-          ),
-        }}
+      <Stack.Screen options={{ headerShown: false }} />
+
+      <ScreenHeader
+        title="編輯行程"
+        showBack={true}
+        rightAction={
+          <TouchableOpacity
+            onPress={handleDelete}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: "#FEE2E2",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <Ionicons name="trash-outline" size={20} color="#EF4444" />
+          </TouchableOpacity>
+        }
       />
 
       <ScrollView

@@ -1,7 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Trip } from "@/types/trip";
 import { router } from "expo-router";
 
@@ -13,8 +12,6 @@ interface TripHeaderProps {
 }
 
 export function TripHeader({ trip, isOwner }: TripHeaderProps) {
-  const insets = useSafeAreaInsets();
-
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
     const date = new Date(dateString);
@@ -27,7 +24,7 @@ export function TripHeader({ trip, isOwner }: TripHeaderProps) {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+    <View style={[styles.container, { paddingTop: 12 }]}>
       {/* Custom Header Bar with Back Button */}
       <View style={styles.headerBar}>
         <TouchableOpacity

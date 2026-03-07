@@ -1,8 +1,16 @@
 import React from "react";
-import { StyleSheet, ViewProps, View } from "react-native";
+import { StyleSheet, ViewProps } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export function BackgroundGradient({ children, style }: ViewProps) {
-  return <View style={[styles.container, style]}>{children}</View>;
+  return (
+    <SafeAreaView
+      style={[styles.container, style]}
+      edges={["right", "top", "left"]}
+    >
+      {children}
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
