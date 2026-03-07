@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { Ionicons } from "@expo/vector-icons";
 import { useSeniorMode } from "@/contexts/SeniorModeContext";
 
@@ -46,7 +46,7 @@ export function TripCard({
       activeOpacity={0.7}
       style={styles.container}
     >
-      <GlassCard style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <View style={styles.header}>
           <Text style={[styles.name, { fontSize: fontSize(18) }]}>{name}</Text>
           <Text style={[styles.date, { fontSize: fontSize(14) }]}>
@@ -60,7 +60,7 @@ export function TripCard({
           color="#9CA3AF"
           style={styles.chevron}
         />
-      </GlassCard>
+      </SurfaceCard>
     </TouchableOpacity>
   );
 }

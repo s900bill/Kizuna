@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ExpenseWithPayer, CURRENCY_SYMBOLS } from "@/types/expense";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { SurfaceCard } from "@/components/ui/SurfaceCard";
 
 interface ExpenseCardProps {
   expense: ExpenseWithPayer;
@@ -31,7 +31,7 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <GlassCard style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <View style={styles.leftSection}>
           <View style={styles.iconContainer}>
             <Ionicons name="receipt-outline" size={24} color="#3B82F6" />
@@ -59,7 +59,7 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
                 : "自訂"}
           </Text>
         </View>
-      </GlassCard>
+      </SurfaceCard>
     </TouchableOpacity>
   );
 }
