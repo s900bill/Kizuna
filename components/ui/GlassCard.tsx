@@ -17,7 +17,7 @@ export function GlassCard({
 
   return (
     <View style={styles.outerContainer}>
-      <View style={[styles.innerContainer, style]} {...props}>
+      <View style={[styles.innerContainer, style]}>
         <LinearGradient
           colors={[
             `rgba(255, 255, 255, ${opacityTop})`,
