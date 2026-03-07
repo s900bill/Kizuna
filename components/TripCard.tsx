@@ -46,7 +46,7 @@ export function TripCard({
       activeOpacity={0.7}
       style={styles.container}
     >
-      <SurfaceCard style={styles.card}>
+      <SurfaceCard style={styles.card} accent="#1E3A8A">
         <View style={styles.header}>
           <Text style={[styles.name, { fontSize: fontSize(18) }]}>{name}</Text>
           <Text style={[styles.date, { fontSize: fontSize(14) }]}>
@@ -73,7 +73,9 @@ const styles = StyleSheet.create({
     paddingTop: 2, // Slight top padding
   },
   card: {
-    padding: 20,
+    paddingVertical: 20,
+    paddingRight: 20,
+    paddingLeft: 16, // Account for 4px accent bar
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -84,7 +86,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#374151",
+    color: "#1E3A8A", // Kizuna brand navy
     marginBottom: 4,
   },
   date: {
