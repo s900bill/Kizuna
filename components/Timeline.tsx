@@ -246,7 +246,7 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
               // Actually GlassCard renders a View, we can pass style.
               // Better: TouchableOpacity contains GlassCard.
             >
-              <GlassCard style={styles.card}>
+              <GlassCard style={styles.card} accent={getTypeColor(item.type)}>
                 <Text style={styles.itemTitle}>{item.title}</Text>
                 {item.subtitle && (
                   <Text style={styles.itemSubtitle}>{item.subtitle}</Text>
@@ -432,8 +432,9 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   card: {
-    padding: 16,
-    // GlassCard handles bg and shadow
+    paddingVertical: 16,
+    paddingRight: 16,
+    paddingLeft: 12, // slightly increased padding for accent bar
   },
   itemTitle: {
     fontSize: 17,
@@ -441,9 +442,6 @@ const styles = StyleSheet.create({
     color: "#111827",
     marginBottom: 6,
     letterSpacing: -0.3,
-    textShadowColor: "rgba(0,0,0,0.1)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
   },
   itemSubtitle: {
     fontSize: 15,
