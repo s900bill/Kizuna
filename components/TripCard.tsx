@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, Pressable, Platform, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { Ionicons } from "@expo/vector-icons";
@@ -40,11 +40,14 @@ export function TripCard({
   };
 
   return (
-    <TouchableOpacity
+    <Pressable
       testID={`trip-card-${id}`}
       onPress={handlePress}
-      activeOpacity={0.7}
-      style={styles.container}
+      style={({ pressed }) => [
+        styles.container,
+        Platform.OS === "ios" && pressed && { opacity: 0.7 },
+      ]}
+      android_ripple={{ color: "rgba(0,0,0,0.05)" }}
     >
       <SurfaceCard style={styles.card} accent="#1E3A8A">
         <View style={styles.header}>
@@ -61,7 +64,7 @@ export function TripCard({
           style={styles.chevron}
         />
       </SurfaceCard>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

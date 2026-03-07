@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Pressable,
   Linking,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -245,8 +246,9 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
               }
               style={({ pressed }) => [
                 { flex: 1 },
-                pressed && { opacity: 0.7 },
+                Platform.OS === "ios" && pressed && { opacity: 0.7 },
               ]}
+              android_ripple={{ color: "rgba(0,0,0,0.05)" }}
             >
               <GlassCard style={styles.card} accent={getTypeColor(item.type)}>
                 <Text style={styles.itemTitle}>{item.title}</Text>

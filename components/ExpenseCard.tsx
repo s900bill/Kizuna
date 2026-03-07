@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ExpenseWithPayer, CURRENCY_SYMBOLS } from "@/types/expense";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
@@ -26,10 +26,13 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
   };
 
   return (
-    <TouchableOpacity
-      style={styles.container}
+    <Pressable
       onPress={onPress}
-      activeOpacity={0.7}
+      style={({ pressed }) => [
+        styles.container,
+        Platform.OS === "ios" && pressed && { opacity: 0.7 },
+      ]}
+      android_ripple={{ color: "rgba(0,0,0,0.05)" }}
     >
       <SurfaceCard style={styles.card}>
         <View style={styles.leftSection}>
@@ -60,7 +63,7 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
           </Text>
         </View>
       </SurfaceCard>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

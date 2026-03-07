@@ -3,7 +3,8 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
+  Pressable,
+  Platform,
 } from "react-native";
 import { TripDay } from "@/types/trip";
 
@@ -32,9 +33,14 @@ export function DayTabs({ days, selectedDayIndex, onSelectDay }: DayTabsProps) {
         {days.map((day, index) => {
           const isSelected = selectedDayIndex === index;
           return (
-            <TouchableOpacity
+            <Pressable
               key={day.id}
-              style={[styles.tab, isSelected && styles.selectedTab]}
+              style={({ pressed }) => [
+                styles.tab,
+                isSelected && styles.selectedTab,
+                Platform.OS === "ios" && pressed && { opacity: 0.7 },
+              ]}
+              android_ripple={{ borderless: false, color: "rgba(0,0,0,0.1)" }}
               onPress={() => onSelectDay(index)}
             >
               <Text
@@ -47,7 +53,7 @@ export function DayTabs({ days, selectedDayIndex, onSelectDay }: DayTabsProps) {
               >
                 {formatDate(day.date)}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
       </ScrollView>
