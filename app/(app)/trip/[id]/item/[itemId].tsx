@@ -23,6 +23,7 @@ import { ItineraryItem } from "@/types/trip";
 import { TimePickerField } from "@/components/TimePickerField";
 import { WishlistSelector } from "@/components/WishlistSelector";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { BackgroundGradient } from "@/components/ui/BackgroundGradient";
 
 export default function EditItineraryItemScreen() {
   const { id: tripId, itemId } = useLocalSearchParams<{
@@ -215,11 +216,7 @@ export default function EditItineraryItemScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={[styles.container, { paddingBottom: insets.bottom }]}
-      keyboardVerticalOffset={100}
-    >
+    <BackgroundGradient style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader
@@ -242,238 +239,256 @@ export default function EditItineraryItemScreen() {
         }
       />
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1, paddingBottom: insets.bottom }}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
       >
-        {/* Wishlist Button */}
-        <TouchableOpacity
-          style={styles.wishlistButton}
-          onPress={() => setWishlistModalVisible(true)}
-        >
-          <Ionicons name="heart" size={18} color="#EC4899" />
-          <Text style={styles.wishlistButtonText}>從口袋名單填入</Text>
-        </TouchableOpacity>
-
-        {/* Day Selector */}
-        {days.length >= 1 && (
-          <>
-            <Text style={[styles.label, { marginTop: 0 }]}>選擇日期</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.dayScroll}
-            >
-              {days.map((day) => (
-                <TouchableOpacity
-                  key={day.id}
-                  style={[
-                    styles.dayButton,
-                    selectedDayId === day.id && styles.dayButtonSelected,
-                  ]}
-                  onPress={() => setSelectedDayId(day.id)}
-                >
-                  <Text
-                    style={[
-                      styles.dayButtonText,
-                      selectedDayId === day.id && styles.dayButtonTextSelected,
-                    ]}
-                  >
-                    {getDayLabel(day.day_index, day.date)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </>
-        )}
-
-        {/* Type Selector */}
-        <Text style={styles.label}>類型</Text>
         <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.typeScroll}
+          contentContainerStyle={styles.content}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
         >
-          {types.map((type) => (
-            <TouchableOpacity
-              key={type.value}
-              style={[
-                styles.typeButton,
-                form.type === type.value && styles.selectedTypeButton,
-              ]}
-              onPress={() => setForm((prev) => ({ ...prev, type: type.value }))}
-            >
-              <Ionicons
-                name={type.icon}
-                size={20}
-                color={form.type === type.value ? "#fff" : "#6B7280"}
-              />
-              <Text
-                style={[
-                  styles.typeText,
-                  form.type === type.value && styles.selectedTypeText,
-                ]}
+          {/* Wishlist Button */}
+          <TouchableOpacity
+            style={styles.wishlistButton}
+            onPress={() => setWishlistModalVisible(true)}
+          >
+            <Ionicons name="heart" size={18} color="#EC4899" />
+            <Text style={styles.wishlistButtonText}>從口袋名單填入</Text>
+          </TouchableOpacity>
+
+          {/* Day Selector */}
+          {days.length >= 1 && (
+            <>
+              <Text style={[styles.label, { marginTop: 0 }]}>選擇日期</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.dayScroll}
               >
-                {type.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
+                {days.map((day) => (
+                  <TouchableOpacity
+                    key={day.id}
+                    style={[
+                      styles.dayButton,
+                      selectedDayId === day.id && styles.dayButtonSelected,
+                    ]}
+                    onPress={() => setSelectedDayId(day.id)}
+                  >
+                    <Text
+                      style={[
+                        styles.dayButtonText,
+                        selectedDayId === day.id &&
+                          styles.dayButtonTextSelected,
+                      ]}
+                    >
+                      {getDayLabel(day.day_index, day.date)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </>
+          )}
+
+          {/* Type Selector */}
+          <Text style={styles.label}>類型</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.typeScroll}
+          >
+            {types.map((type) => (
+              <TouchableOpacity
+                key={type.value}
+                style={[
+                  styles.typeButton,
+                  form.type === type.value && styles.selectedTypeButton,
+                ]}
+                onPress={() =>
+                  setForm((prev) => ({ ...prev, type: type.value }))
+                }
+              >
+                <Ionicons
+                  name={type.icon}
+                  size={20}
+                  color={form.type === type.value ? "#fff" : "#6B7280"}
+                />
+                <Text
+                  style={[
+                    styles.typeText,
+                    form.type === type.value && styles.selectedTypeText,
+                  ]}
+                >
+                  {type.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {/* Transport Mode (Only for Transport) */}
+          {form.type === "transport" && (
+            <>
+              <Text style={styles.label}>交通方式</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.typeScroll}
+              >
+                {transportModes.map((mode) => (
+                  <TouchableOpacity
+                    key={mode.value}
+                    style={[
+                      styles.typeButton,
+                      form.transport_mode === mode.value &&
+                        styles.selectedTypeButton,
+                    ]}
+                    onPress={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        transport_mode: mode.value,
+                      }))
+                    }
+                  >
+                    <Ionicons
+                      name={mode.icon as any}
+                      size={20}
+                      color={
+                        form.transport_mode === mode.value ? "#fff" : "#6B7280"
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.typeText,
+                        form.transport_mode === mode.value &&
+                          styles.selectedTypeText,
+                      ]}
+                    >
+                      {mode.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.label}>預估時間 (分鐘)</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="15"
+                placeholderTextColor="#9CA3AF"
+                value={form.duration_minutes}
+                onChangeText={(text) =>
+                  setForm((prev) => ({ ...prev, duration_minutes: text }))
+                }
+                keyboardType="numeric"
+                returnKeyType="done"
+              />
+            </>
+          )}
+
+          {/* Title */}
+          <Text style={styles.label}>標題 *</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="例如：清水寺、一蘭拉麵"
+            placeholderTextColor="#9CA3AF"
+            value={form.title}
+            onChangeText={(text) =>
+              setForm((prev) => ({ ...prev, title: text }))
+            }
+            returnKeyType="next"
+            onSubmitEditing={() => locationRef.current?.focus()}
+            blurOnSubmit={false}
+          />
+
+          {/* Time */}
+          <View style={styles.row}>
+            <View style={styles.halfInput}>
+              <Text style={styles.label}>開始時間</Text>
+              <TimePickerField
+                value={form.start_time}
+                onChange={(t) =>
+                  setForm((prev) => ({ ...prev, start_time: t }))
+                }
+                placeholder="09:00"
+              />
+            </View>
+            <View style={styles.halfInput}>
+              <Text style={styles.label}>結束時間</Text>
+              <TimePickerField
+                value={form.end_time}
+                onChange={(t) => setForm((prev) => ({ ...prev, end_time: t }))}
+                placeholder="10:30"
+              />
+            </View>
+          </View>
+
+          {/* Location + Link (Hide for Transport) */}
+          {form.type !== "transport" && (
+            <>
+              <Text style={styles.label}>地點</Text>
+              <TextInput
+                ref={locationRef}
+                style={styles.input}
+                placeholder="搜尋地點或是輸入地址"
+                placeholderTextColor="#9CA3AF"
+                value={form.location_name}
+                onChangeText={(text) =>
+                  setForm((prev) => ({ ...prev, location_name: text }))
+                }
+                returnKeyType="next"
+                onSubmitEditing={() => linkRef.current?.focus()}
+                blurOnSubmit={false}
+              />
+
+              <Text style={styles.label}>連結</Text>
+              <TextInput
+                ref={linkRef}
+                style={styles.input}
+                placeholder="貼上網址 (Google Maps, 餐廳預約...)"
+                placeholderTextColor="#9CA3AF"
+                value={form.link}
+                onChangeText={(text) =>
+                  setForm((prev) => ({ ...prev, link: text }))
+                }
+                autoCapitalize="none"
+                keyboardType="url"
+                returnKeyType="next"
+                onSubmitEditing={() => notesRef.current?.focus()}
+                blurOnSubmit={false}
+              />
+            </>
+          )}
+
+          {/* Notes */}
+          <Text style={styles.label}>備註</Text>
+          <TextInput
+            ref={notesRef}
+            style={[styles.input, styles.textArea]}
+            placeholder="輸入備註事項..."
+            placeholderTextColor="#9CA3AF"
+            value={form.notes}
+            onChangeText={(text) =>
+              setForm((prev) => ({ ...prev, notes: text }))
+            }
+            multiline
+            textAlignVertical="top"
+          />
         </ScrollView>
 
-        {/* Transport Mode (Only for Transport) */}
-        {form.type === "transport" && (
-          <>
-            <Text style={styles.label}>交通方式</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.typeScroll}
-            >
-              {transportModes.map((mode) => (
-                <TouchableOpacity
-                  key={mode.value}
-                  style={[
-                    styles.typeButton,
-                    form.transport_mode === mode.value &&
-                      styles.selectedTypeButton,
-                  ]}
-                  onPress={() =>
-                    setForm((prev) => ({ ...prev, transport_mode: mode.value }))
-                  }
-                >
-                  <Ionicons
-                    name={mode.icon as any}
-                    size={20}
-                    color={
-                      form.transport_mode === mode.value ? "#fff" : "#6B7280"
-                    }
-                  />
-                  <Text
-                    style={[
-                      styles.typeText,
-                      form.transport_mode === mode.value &&
-                        styles.selectedTypeText,
-                    ]}
-                  >
-                    {mode.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-
-            <Text style={styles.label}>預估時間 (分鐘)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="15"
-              placeholderTextColor="#9CA3AF"
-              value={form.duration_minutes}
-              onChangeText={(text) =>
-                setForm((prev) => ({ ...prev, duration_minutes: text }))
-              }
-              keyboardType="numeric"
-              returnKeyType="done"
-            />
-          </>
-        )}
-
-        {/* Title */}
-        <Text style={styles.label}>標題 *</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="例如：清水寺、一蘭拉麵"
-          placeholderTextColor="#9CA3AF"
-          value={form.title}
-          onChangeText={(text) => setForm((prev) => ({ ...prev, title: text }))}
-          returnKeyType="next"
-          onSubmitEditing={() => locationRef.current?.focus()}
-          blurOnSubmit={false}
-        />
-
-        {/* Time */}
-        <View style={styles.row}>
-          <View style={styles.halfInput}>
-            <Text style={styles.label}>開始時間</Text>
-            <TimePickerField
-              value={form.start_time}
-              onChange={(t) => setForm((prev) => ({ ...prev, start_time: t }))}
-              placeholder="09:00"
-            />
-          </View>
-          <View style={styles.halfInput}>
-            <Text style={styles.label}>結束時間</Text>
-            <TimePickerField
-              value={form.end_time}
-              onChange={(t) => setForm((prev) => ({ ...prev, end_time: t }))}
-              placeholder="10:30"
-            />
-          </View>
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={[styles.submitButton, saving && styles.disabledButton]}
+            onPress={handleSave}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.submitButtonText}>儲存變更</Text>
+            )}
+          </TouchableOpacity>
         </View>
-
-        {/* Location + Link (Hide for Transport) */}
-        {form.type !== "transport" && (
-          <>
-            <Text style={styles.label}>地點</Text>
-            <TextInput
-              ref={locationRef}
-              style={styles.input}
-              placeholder="搜尋地點或是輸入地址"
-              placeholderTextColor="#9CA3AF"
-              value={form.location_name}
-              onChangeText={(text) =>
-                setForm((prev) => ({ ...prev, location_name: text }))
-              }
-              returnKeyType="next"
-              onSubmitEditing={() => linkRef.current?.focus()}
-              blurOnSubmit={false}
-            />
-
-            <Text style={styles.label}>連結</Text>
-            <TextInput
-              ref={linkRef}
-              style={styles.input}
-              placeholder="貼上網址 (Google Maps, 餐廳預約...)"
-              placeholderTextColor="#9CA3AF"
-              value={form.link}
-              onChangeText={(text) =>
-                setForm((prev) => ({ ...prev, link: text }))
-              }
-              autoCapitalize="none"
-              keyboardType="url"
-              returnKeyType="next"
-              onSubmitEditing={() => notesRef.current?.focus()}
-              blurOnSubmit={false}
-            />
-          </>
-        )}
-
-        {/* Notes */}
-        <Text style={styles.label}>備註</Text>
-        <TextInput
-          ref={notesRef}
-          style={[styles.input, styles.textArea]}
-          placeholder="輸入備註事項..."
-          placeholderTextColor="#9CA3AF"
-          value={form.notes}
-          onChangeText={(text) => setForm((prev) => ({ ...prev, notes: text }))}
-          multiline
-          textAlignVertical="top"
-        />
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.submitButton, saving && styles.disabledButton]}
-          onPress={handleSave}
-          disabled={saving}
-        >
-          {saving ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.submitButtonText}>儲存變更</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      </KeyboardAvoidingView>
 
       <WishlistSelector
         tripId={tripId}
@@ -500,7 +515,7 @@ export default function EditItineraryItemScreen() {
           setWishlistModalVisible(false);
         }}
       />
-    </KeyboardAvoidingView>
+    </BackgroundGradient>
   );
 }
 
