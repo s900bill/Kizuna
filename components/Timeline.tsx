@@ -6,6 +6,7 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
+  Pressable,
   Linking,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -235,16 +236,17 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
             </View>
 
             {/* Content Card */}
-            <TouchableOpacity
+            <Pressable
               onPress={() =>
                 router.push({
                   pathname: "/trip/[id]/item/[itemId]",
                   params: { id: tripId, itemId: item.id },
                 })
               }
-              style={{ flex: 1 }} // Wrap in touchable, use GlassCard inside?
-              // Actually GlassCard renders a View, we can pass style.
-              // Better: TouchableOpacity contains GlassCard.
+              style={({ pressed }) => [
+                { flex: 1 },
+                pressed && { opacity: 0.7 },
+              ]}
             >
               <GlassCard style={styles.card} accent={getTypeColor(item.type)}>
                 <Text style={styles.itemTitle}>{item.title}</Text>
@@ -285,7 +287,7 @@ export function Timeline({ tripId, dayId }: TimelineProps) {
                   </TouchableOpacity>
                 )}
               </GlassCard>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
       />
