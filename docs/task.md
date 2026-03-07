@@ -218,13 +218,12 @@
 
 **進行中**:
 
-- P3.1：允許重複添加口袋名單項目到行程
+- Dev Build 環境建置 (`expo-dev-client` + EAS Build)
+- P3.3: 離線快取 (MMKV) 移植
 
 **下一步**:
 
-- P3.3: 離線快取 (MMKV)
-- P3.6 交通時間規劃 (Google Directions Deep Link)
-- P4.2: 認證增強 (Google/Apple 登入)
+- P4.2: 認證增強 (Web-based Google/Apple 登入)
 
 ---
 

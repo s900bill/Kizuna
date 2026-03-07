@@ -17,18 +17,19 @@ export function GlassCard({
 
   return (
     <View style={styles.outerContainer}>
-      <View style={[styles.innerContainer, style]}>
-        <LinearGradient
-          colors={[
-            `rgba(255, 255, 255, ${opacityTop})`,
-            `rgba(255, 255, 255, ${opacityBot})`,
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFillObject}
-        />
-        {children}
-      </View>
+      <LinearGradient
+        colors={[
+          `rgba(255, 255, 255, ${opacityTop})`,
+          `rgba(255, 255, 255, ${opacityBot})`,
+        ]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.innerContainer}
+      >
+        <View style={style} {...props}>
+          {children}
+        </View>
+      </LinearGradient>
     </View>
   );
 }
