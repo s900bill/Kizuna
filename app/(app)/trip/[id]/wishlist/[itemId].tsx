@@ -18,6 +18,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { useAuth } from "@/contexts/AuthContext";
 import { parseGoogleMapsLink, isLocationLink } from "@/lib/parsePlaceLink";
 import { BackgroundGradient } from "@/components/ui/BackgroundGradient";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { supabase } from "@/lib/supabase";
 
@@ -234,29 +235,19 @@ export default function EditWishlistScreen() {
 
   return (
     <BackgroundGradient style={styles.container}>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: "編輯口袋名單",
-          headerTransparent: true,
-          headerTintColor: "#111827",
-          headerLeft: () => (
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={styles.headerButton}
-            >
-              <Ionicons name="chevron-back" size={24} color="#111827" />
-            </TouchableOpacity>
-          ),
-          headerRight: () => (
-            <TouchableOpacity
-              onPress={handleDelete}
-              style={[styles.headerButton, { backgroundColor: "#FEE2E2" }]}
-            >
-              <Ionicons name="trash-outline" size={20} color="#EF4444" />
-            </TouchableOpacity>
-          ),
-        }}
+      <Stack.Screen options={{ headerShown: false }} />
+
+      <ScreenHeader
+        title="編輯口袋名單"
+        showBack={true}
+        rightAction={
+          <TouchableOpacity
+            onPress={handleDelete}
+            style={[styles.headerButton, { backgroundColor: "#FEE2E2" }]}
+          >
+            <Ionicons name="trash-outline" size={20} color="#EF4444" />
+          </TouchableOpacity>
+        }
       />
 
       <KeyboardAvoidingView
@@ -267,8 +258,8 @@ export default function EditWishlistScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Add generous top padding to account for transparent header */}
-          <View style={{ height: 100 }} />
+          {/* Added top padding to separate content from header cleanly */}
+          <View style={{ height: 20 }} />
 
           {clipboardLink && (
             <TouchableOpacity
